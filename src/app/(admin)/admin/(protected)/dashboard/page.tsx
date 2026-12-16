@@ -1,0 +1,120 @@
+/* eslint-disable @next/next/no-img-element */
+import Link from 'next/link';
+import { getServices } from '@/infrastructure/config/container';
+import { requireAdminPageSession } from '@/modules/authentication/presentation/session-cookie';
+import { buildCanonicalCatalogUrl } from '@/modules/qr-code';
+import { themeMetadataList } from '@/modules/themes/metadata';
+
+export const dynamic = 'force-dynamic';
+
+export default async function AdminDashboardPage() {
+  const auth = await requireAdminPageSession();
+  const { env, repos, productService } = getServices();
+  const [business, productsResult] = await Promise.all([
+    repos.businesses.findById(auth.user.businessId),
+    productService.list(auth.user.businessId, { page: 1, pageSize: 100 }),
+  ]);
+
+  const products = productsResult.items;
+  const totalCount = productsResult.meta.total;
+  const activeCount = products.filter((p) => p.isActive).length;
+  const outOfStockCount = products.filter((p) => p.stockStatus === 'OUT_OF_STOCK').length;
+  const currentThemeId = business?.settings?.themeId ?? 'corporate';
+  const currentThemeName =
+    themeMetadataList.find((t) => t.id === currentThemeId)?.name ?? currentThemeId;
+
+  const catalogUrl = business ? buildCanonicalCatalogUrl(env.APP_URL, business.slug) : '';
+
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h1 className="text-xl font-bold text-slate-900">داشبورد مدیریت</h1>
+          <p className="mt-1 text-sm text-slate-600">
+            نمای کلی کاتالوگ، وضعیت محصولات و دسترسی سریع به QR ثابت کسب‌وکار
+          </p>
+        </div>
+
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/products/new"
+            className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
+          >
+            + افزودن محصول جدید
+          </Link>
+          <Link
+            href="/admin/settings"
+            className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+          >
+            تنظیمات و قالب
+          </Link>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <p className="text-xs font-medium text-slate-500">کل محصولات</p>
+          <p className="mt-2 text-2xl font-bold text-slate-900">{totalCount}</p>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <p className="text-xs font-medium text-slate-500">محصولات فعال</p>
+          <p className="mt-2 text-2xl font-bold text-emerald-700">{activeCount}</p>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <p className="text-xs font-medium text-slate-500">ناموجود</p>
+          <p className="mt-2 text-2xl font-bold text-rose-700">{outOfStockCount}</p>
+        </div>
+        <div className="rounded-xl border border-slate-200 bg-white p-5">
+          <p className="text-xs font-medium text-slate-500">قالب فعال</p>
+          <p className="mt-2 text-base font-bold text-slate-900">{currentThemeName}</p>
+        </div>
+      </div>
+
+      {business ? (
+        <section className="grid grid-cols-1 gap-6 rounded-xl border border-slate-200 bg-white p-6 md:grid-cols-3">
+          <div className="space-y-3 md:col-span-2">
+            <h2 className="text-base font-bold text-slate-900">لینک و QR Code ثابت کاتالوگ</h2>
+            <p className="text-sm leading-relaxed text-slate-600">
+              این QR مستقیماً به آدرس ثابت کاتالوگ اشاره می‌کند. با ویرایش قیمت، افزودن محصول یا
+              تغییر قالب نیازی به چاپ مجدد QR نیست.
+            </p>
+            <div className="rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+              <p className="text-xs text-slate-500">آدرس عمومی کاتالوگ:</p>
+              <a
+                href={`/c/${business.slug}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                dir="ltr"
+                className="mt-1 block break-all font-mono text-sm font-medium text-slate-900 hover:underline"
+              >
+                {catalogUrl}
+              </a>
+            </div>
+            <div className="flex flex-wrap gap-2.5 pt-1">
+              <a
+                href="/api/admin/qr-code?format=svg&download=1"
+                className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
+              >
+                دانلود QR (SVG)
+              </a>
+              <a
+                href="/api/admin/qr-code?format=png&size=1024&download=1"
+                className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+              >
+                دانلود QR باکیفیت چاپ (PNG)
+              </a>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-center rounded-xl border border-slate-200 bg-slate-50 p-4">
+            <img
+              src="/api/admin/qr-code?format=svg"
+              alt={`QR Code کاتالوگ ${business.name}`}
+              className="h-44 w-44"
+            />
+          </div>
+        </section>
+      ) : null}
+    </div>
+  );
+}

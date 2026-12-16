@@ -2,7 +2,7 @@
 
 کاتالوگ دیجیتال محصولات با لینک و QR Code ثابت؛ مدیر از پنل وب محصولات و اطلاعات کسب‌وکار را مدیریت می‌کند و مشتری با اسکن QR، آخرین نسخه کاتالوگ را بدون ثبت‌نام مشاهده می‌کند.
 
-> وضعیت مخزن: فازهای ۰ (محلی)، ۱ (Bootstrap) و ۲ (دیتابیس MySQL، Schema، Repositoryها، Seed و ابزارهای CLI مدیریت) تکمیل شده‌اند. مستندات فنی در پوشه `docs/` قرار دارند.
+> وضعیت مخزن: پیاده‌سازی نسخه MVP (فازهای ۱ تا ۱۰ در محیط توسعه و تست محلی + CI) تکمیل شده است. مستندات فنی در پوشه `docs/` قرار دارند. موارد مربوط به محیط ابری نهایی (اتصال دامنه، هاست Node.js، SSL و انتخاب `LICENSE`) پیش از استقرار عمومی تکمیل می‌شوند.
 
 ## هدف
 
@@ -93,7 +93,12 @@ npm run dev
 - `npm run admin:create` — ساخت مدیر جدید با `--username` (یا `ADMIN_USERNAME`) و `ADMIN_PASSWORD` / ورودی تعاملی امن.
 - `npm run admin:reset-password` — بازنشانی گذرواژه مدیر و ابطال هم‌زمان تمام نشست‌های فعال او در دیتابیس.
 - `npm run prisma:migrate:dev` و `npm run prisma:migrate:deploy` — مدیریت migrationها.
-- `npm run typecheck`، `npm run lint`، `npm run test` و `npm run build` — بررسی نوع، کد، تست‌ها و بیلد Production.
+- `npm run typecheck`، `npm run lint`، `npm run test` و `npm run build` — بررسی نوع، کد، تست‌های واحد و یکپارچه (MySQL) و بیلد Production (همچنین در `.github/workflows/ci.yml` اجرا می‌شوند).
+
+مسیرهای اصلی برنامه پس از اجرا (`npm run dev`):
+- کاتالوگ عمومی: `/c/{slug}` (مسیر ریشه `/` نیز به‌صورت خودکار به کاتالوگ فعال ریدایرکت می‌شود)
+- پنل مدیریت: `/admin/login` (داشبورد: `/admin/dashboard`، محصولات: `/admin/products`، تنظیمات و QR: `/admin/settings`)
+- بررسی سلامت سرویس: `/api/health`
 
 ## ساختار اسناد
 

@@ -49,120 +49,120 @@
 ## فاز 3 — احراز هویت و امنیت پنل
 
 کارها:
-- [ ] پیاده‌سازی Password Hashing با الگوریتم مناسب (مانند Argon2id یا گزینه امن و سازگار).
-- [ ] پیاده‌سازی Session تصادفی و ذخیره هش کلیددار `HMAC-SHA256(SESSION_SECRET, ...)` (و بررسی `user.isActive` در اعتبارسنجی نشست).
-- [ ] پیاده‌سازی Cookie امن.
-- [ ] Login/Logout/Session endpoints.
-- [ ] Rate Limit برای ورود با استخراج امن IP مطابق `TRUST_PROXY`.
-- [ ] محافظت مسیرها و APIهای مدیریت.
-- [ ] محافظت CSRF با بررسی `Origin` و هدر `X-CSRF-Token`.
-- [ ] تست دسترسی ناشناس و نشست منقضی.
+- [x] پیاده‌سازی Password Hashing با الگوریتم مناسب (`crypto.scrypt`).
+- [x] پیاده‌سازی Session تصادفی و ذخیره هش کلیددار `HMAC-SHA256(SESSION_SECRET, ...)` (و بررسی `user.isActive` در اعتبارسنجی نشست).
+- [x] پیاده‌سازی Cookie امن.
+- [x] Login/Logout/Session endpoints.
+- [x] Rate Limit برای ورود با استخراج امن IP مطابق `TRUST_PROXY`.
+- [x] محافظت مسیرها و APIهای مدیریت.
+- [x] محافظت CSRF با بررسی `Origin` و هدر `X-CSRF-Token`.
+- [x] تست دسترسی ناشناس و نشست منقضی.
 
 معیار پذیرش: دسترسی ناشناس به تمام مسیرهای مدیریت و APIهای خصوصی رد شود و logout نشست را باطل کند.
 
 ## فاز 4 — ماژول Media
 
 کارها:
-- [ ] تعریف Storage Interface.
-- [ ] پیاده‌سازی Local Persistent Storage (خارج از `public/`).
-- [ ] اعتبارسنجی حجم، MIME و امضای فایل.
-- [ ] پردازش تصویر با Sharp.
-- [ ] تولید خروجی WebP بهینه با حفظ نسبت ابعاد (`fit: 'inside'`، حداکثر `1200×1200`)، اصلاح چرخش EXIF (`.rotate()`)، حذف metadata و محافظ `limitInputPixels`.
-- [ ] پیاده‌سازی Route Handler امن `GET /media/[filename]`.
-- [ ] ثبت metadata همراه با `businessId`.
-- [ ] پاک‌سازی فایل در صورت شکست عملیات و پاک‌سازی رسانه بدون ارجاع هنگام حذف محصول یا جایگزینی تصویر/لوگو.
-- [ ] کنترل دسترسی حذف Media.
+- [x] تعریف Storage Interface.
+- [x] پیاده‌سازی Local Persistent Storage (خارج از `public/`).
+- [x] اعتبارسنجی حجم، MIME و امضای فایل.
+- [x] پردازش تصویر با Sharp.
+- [x] تولید خروجی WebP بهینه با حفظ نسبت ابعاد (`fit: 'inside'`، حداکثر `1200×1200`)، اصلاح چرخش EXIF (`.rotate()`)، حذف metadata و محافظ `limitInputPixels`.
+- [x] پیاده‌سازی Route Handler امن `GET /media/[filename]`.
+- [x] ثبت metadata همراه با `businessId`.
+- [x] پاک‌سازی فایل در صورت شکست عملیات و پاک‌سازی رسانه بدون ارجاع هنگام حذف محصول یا جایگزینی تصویر/لوگو.
+- [x] کنترل دسترسی حذف Media.
 
 معیار پذیرش: تصاویر مجاز ذخیره شوند، فایل‌های نامعتبر رد شوند و پس از restart از دست نروند.
 
 ## فاز 5 — ماژول محصولات
 
 کارها:
-- [ ] مدل Domain و Validation محصولات.
-- [ ] Create/Update/Delete.
-- [ ] Active/Inactive.
-- [ ] سه وضعیت موجودی.
-- [ ] قیمت FIXED و CUSTOM.
-- [ ] اتصال تصویر.
-- [ ] Sort Order.
-- [ ] APIهای مدیریت.
-- [ ] تست قوانین قیمت و مالکیت Business.
+- [x] مدل Domain و Validation محصولات.
+- [x] Create/Update/Delete.
+- [x] Active/Inactive.
+- [x] سه وضعیت موجودی.
+- [x] قیمت FIXED و CUSTOM.
+- [x] اتصال تصویر.
+- [x] Sort Order.
+- [x] APIهای مدیریت.
+- [x] تست قوانین قیمت و مالکیت Business.
 
 معیار پذیرش: تمام عملیات محصول از API مدیریت و با تست خودکار موفق باشند.
 
 ## فاز 6 — کاتالوگ عمومی
 
 کارها:
-- [ ] Public Catalog Use Case و View Model.
-- [ ] ریدایرکت مسیر ریشه `/` به `/c/{slug}` و ایجاد `GET /api/health`.
-- [ ] صفحه `/c/{slug}` و تضمین تازگی داده کاتالوگ (`force-dynamic` یا `revalidatePath` پس از تغییرات).
-- [ ] نمایش اطلاعات Business.
-- [ ] نمایش محصولات فعال به ترتیب.
-- [ ] نمایش قیمت ثابت و متنی.
-- [ ] نمایش وضعیت موجودی.
-- [ ] رفتار responsive و RTL.
-- [ ] حالت خالی و خطای 404.
-- [ ] بررسی SEO پایه و Metadata.
+- [x] Public Catalog Use Case و View Model.
+- [x] ریدایرکت مسیر ریشه `/` به `/c/{slug}` و ایجاد `GET /api/health`.
+- [x] صفحه `/c/{slug}` و تضمین تازگی داده کاتالوگ (`force-dynamic` یا `revalidatePath` پس از تغییرات).
+- [x] نمایش اطلاعات Business.
+- [x] نمایش محصولات فعال به ترتیب.
+- [x] نمایش قیمت ثابت و متنی.
+- [x] نمایش وضعیت موجودی.
+- [x] رفتار responsive و RTL.
+- [x] حالت خالی و خطای 404.
+- [x] بررسی SEO پایه و Metadata.
 
 معیار پذیرش: بازدیدکننده بدون ورود کاتالوگ را ببیند و تغییر داده در بارگذاری بعدی منعکس شود.
 
 ## فاز 7 — Theme Registry و سه تم
 
 کارها:
-- [ ] تعریف Theme Contract و جداسازی متادیتای قابل سریال‌سازی Theme (`CatalogThemeMeta`) از کامپوننت‌های React برای سازگاری با مرز RSC/Client در Next.js.
-- [ ] ایجاد Registry.
-- [ ] ایجاد Corporate Theme.
-- [ ] ایجاد Friendly Theme.
-- [ ] ایجاد Creative Theme.
-- [ ] Preview ساده برای هر Theme.
-- [ ] اتصال انتخاب Theme به تنظیمات.
-- [ ] fallback برای Theme ID نامعتبر.
-- [ ] تست اینکه Theme به Domain/DB وابسته نیست.
+- [x] تعریف Theme Contract و جداسازی متادیتای قابل سریال‌سازی Theme (`CatalogThemeMeta`) از کامپوننت‌های React برای سازگاری با مرز RSC/Client در Next.js.
+- [x] ایجاد Registry.
+- [x] ایجاد Corporate Theme.
+- [x] ایجاد Friendly Theme.
+- [x] ایجاد Creative Theme.
+- [x] Preview ساده برای هر Theme.
+- [x] اتصال انتخاب Theme به تنظیمات.
+- [x] fallback برای Theme ID نامعتبر.
+- [x] تست اینکه Theme به Domain/DB وابسته نیست.
 
 معیار پذیرش: تغییر Theme بدون تغییر داده محصول انجام شود و افزودن Theme جدید به Registry نیازمند تغییر منطق محصول نباشد.
 
 ## فاز 8 — پنل مدیریت و تنظیمات
 
 کارها:
-- [ ] صفحه Dashboard ساده.
-- [ ] صفحه لیست محصولات.
-- [ ] فرم ایجاد/ویرایش محصول.
-- [ ] آپلود و پیش‌نمایش تصویر.
-- [ ] فعال/غیرفعال‌سازی.
-- [ ] مرتب‌سازی محصولات.
-- [ ] صفحه تنظیمات کسب‌وکار.
-- [ ] انتخاب Theme از Registry.
-- [ ] دسترس‌پذیری و پیام‌های خطا/موفقیت.
+- [x] صفحه Dashboard ساده.
+- [x] صفحه لیست محصولات.
+- [x] فرم ایجاد/ویرایش محصول.
+- [x] آپلود و پیش‌نمایش تصویر.
+- [x] فعال/غیرفعال‌سازی.
+- [x] مرتب‌سازی محصولات.
+- [x] صفحه تنظیمات کسب‌وکار.
+- [x] انتخاب Theme از Registry.
+- [x] دسترس‌پذیری و پیام‌های خطا/موفقیت.
 
 معیار پذیرش: مدیر بدون دسترسی مستقیم دیتابیس بتواند تمام محتوای MVP را مدیریت کند.
 
 ## فاز 9 — QR و انتشار
 
 کارها:
-- [ ] تولید QR از URL canonical.
-- [ ] نمایش QR در پنل.
-- [ ] دانلود PNG/SVG.
-- [ ] تست QR با چند دستگاه واقعی.
-- [ ] اطمینان از عدم تغییر مقصد در تغییر Theme/محصول.
-- [ ] تنظیم HTTPS و دامنه.
+- [x] تولید QR از URL canonical.
+- [x] نمایش QR در پنل.
+- [x] دانلود PNG/SVG.
+- [ ] تست QR با چند دستگاه واقعی روی دامنه نهایی.
+- [x] اطمینان از عدم تغییر مقصد در تغییر Theme/محصول.
+- [ ] تنظیم HTTPS و دامنه روی هاست ابری نهایی.
 - [ ] اجرای migration در Production.
-- [ ] استقرار و تست smoke.
+- [x] استقرار محلی و تست smoke (Production build).
 
 معیار پذیرش: QR چاپ‌شده به صفحه کاتالوگ جاری برسد و با تغییر محتوا همچنان معتبر بماند.
 
 ## فاز 10 — تست، مستندات و انتشار GitHub
 
 کارها:
-- [ ] Unit Tests برای Domain و Use Caseها.
-- [ ] Integration Tests برای Repository و API.
-- [ ] E2E Tests برای login، CRUD محصول و کاتالوگ.
-- [ ] تست امنیت پایه و بررسی وابستگی‌ها.
-- [ ] تکمیل README و راهنمای Deploy.
-- [ ] تکمیل `.env.example`.
-- [ ] ایجاد GitHub Actions برای lint/test/build.
-- [ ] انتخاب و افزودن LICENSE.
-- [ ] حذف اطلاعات محرمانه و داده واقعی کسب‌وکار از مخزن.
-- [ ] نوشتن Release Notes.
+- [x] Unit Tests برای Domain و Use Caseها.
+- [x] Integration Tests برای Repository و API.
+- [x] E2E Flow Tests برای login، CRUD محصول و کاتالوگ.
+- [x] تست امنیت پایه و بررسی وابستگی‌ها.
+- [x] تکمیل README و راهنمای Deploy.
+- [x] تکمیل `.env.example`.
+- [x] ایجاد GitHub Actions برای lint/test/build.
+- [ ] انتخاب و افزودن LICENSE (در صورت نیاز مالک).
+- [x] حذف اطلاعات محرمانه و داده واقعی کسب‌وکار از مخزن.
+- [ ] نوشتن Release Notes پس از انتشار نسخه نهایی.
 
 معیار پذیرش: نصب از روی README برای توسعه‌دهنده دیگر قابل تکرار باشد و CI موفق شود.
 
