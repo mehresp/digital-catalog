@@ -6,3 +6,134 @@ datasource db {
   provider = "mysql"
   url      = env("DATABASE_URL")
 }
+
+enum PriceType {
+  FIXED
+  CUSTOM
+}
+
+enum StockStatus {
+  AVAILABLE
+  OUT_OF_STOCK
+  COMING_SOON
+}
+
+model Business {
+  id          String   @id @default(cuid())
+  name        String   @db.VarChar(160)
+  slug        String   @unique @db.VarChar(100)
+  isActive    Boolean  @default(true)
+  phone       String?  @db.VarChar(40)
+  address     String?  @db.Text
+  website     String?  @db.VarChar(500)
+  logoMediaId String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  logoMedia Media?            @relation("BusinessLogo", fields: [logoMediaId], references: [id], onDelete: Restrict, onUpdate: Cascade)
+  users     User[]
+  products  Product[]
+  media     Media[]           @relation("BusinessMedia")
+  settings  BusinessSettings?
+
+  @@index([logoMediaId])
+  @@map("businesses")
+}
+
+model BusinessSettings {
+  id         String   @id @default(cuid())
+  businessId String   @unique
+  themeId    String   @default("corporate") @db.VarChar(64)
+  updatedAt  DateTime @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+
+  @@map("business_settings")
+}
+
+model User {
+  id           String    @id @default(cuid())
+  businessId   String
+  username     String    @unique @db.VarChar(64)
+  passwordHash String    @db.VarChar(255)
+  isActive     Boolean   @default(true)
+  lastLoginAt  DateTime?
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+
+  business Business  @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  sessions Session[]
+
+  @@index([businessId])
+  @@map("users")
+}
+
+model Product {
+  id          String      @id @default(cuid())
+  businessId  String
+  name        String      @db.VarChar(200)
+  description String?     @db.Text
+  priceType   PriceType
+  priceAmount BigInt?
+  priceText   String?     @db.VarChar(200)
+  imageId     String
+  stockStatus StockStatus @default(AVAILABLE)
+  isActive    Boolean     @default(true)
+  sortOrder   Int         @default(0)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  image    Media    @relation("ProductImage", fields: [imageId], references: [id], onDelete: Restrict)
+
+  @@index([businessId])
+  @@index([imageId])
+  @@index([businessId, isActive, sortOrder, createdAt])
+  @@map("products")
+}
+
+model Media {
+  id         String   @id @default(cuid())
+  businessId String
+  storageKey String   @unique @db.VarChar(255)
+  provider   String   @db.VarChar(32)
+  mimeType   String   @db.VarChar(64)
+  sizeBytes  Int
+  width      Int
+  height     Int
+  createdAt  DateTime @default(now())
+
+  business Business   @relation("BusinessMedia", fields: [businessId], references: [id], onDelete: Cascade)
+  products Product[]  @relation("ProductImage")
+  logoFor  Business[] @relation("BusinessLogo")
+
+  @@index([businessId])
+  @@map("media")
+}
+
+model Session {
+  id         String    @id @default(cuid())
+  userId     String
+  tokenHash  String    @unique @db.Char(64)
+  expiresAt  DateTime
+  createdAt  DateTime  @default(now())
+  lastSeenAt DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model AuthThrottle {
+  id              String    @id @default(cuid())
+  keyHash         String    @unique @db.Char(64)
+  attempts        Int       @default(0)
+  windowStartedAt DateTime
+  blockedUntil    DateTime?
+  updatedAt       DateTime  @updatedAt
+
+  @@index([blockedUntil])
+  @@map("auth_throttles")
+}

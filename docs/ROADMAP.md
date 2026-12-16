@@ -5,14 +5,14 @@
 ## فاز 0 — بررسی هاست و تثبیت محیط
 
 کارها:
-- [ ] شناسایی موتور دقیق دیتابیس هاست.
-- [ ] بررسی پشتیبانی Node.js و اجرای دائمی Next.js.
-- [ ] بررسی نسخه Node.js قابل انتخاب.
-- [ ] بررسی امکان اجرای Build و migration.
-- [ ] بررسی فضای ذخیره‌سازی دائمی و محدودیت آپلود.
-- [ ] بررسی سازگاری Sharp (libvips/glibc) و رفتار هدرهای Reverse Proxy (برای `TRUST_PROXY`).
+- [x] شناسایی موتور دقیق دیتابیس هاست (`MySQL`).
+- [ ] بررسی پشتیبانی Node.js و اجرای دائمی Next.js روی هاست ابری نهایی.
+- [ ] بررسی نسخه Node.js قابل انتخاب روی هاست ابری نهایی (`>= 22.0.0`).
+- [ ] بررسی امکان اجرای Build و migration روی هاست ابری نهایی.
+- [ ] بررسی فضای ذخیره‌سازی دائمی و محدودیت آپلود روی هاست ابری نهایی.
+- [ ] بررسی سازگاری Sharp (libvips/glibc) و رفتار هدرهای Reverse Proxy (برای `TRUST_PROXY`) روی هاست ابری نهایی (روی Rocky Linux لوکال تأیید شد).
 - [ ] تعیین روش Deploy: Native Node App یا VPS/Docker.
-- [ ] تعیین URL اصلی و slug کسب‌وکار.
+- [ ] تعیین URL اصلی و slug کسب‌وکار برای محیط Production.
 
 خروجی: `HOSTING_CHECKLIST.md` یا تکمیل بخش Hosting در `DECISIONS.md`.
 
@@ -21,13 +21,13 @@
 ## فاز 1 — Bootstrap پروژه و قواعد کدنویسی
 
 کارها:
-- [ ] ساخت پروژه Next.js + TypeScript.
-- [ ] راه‌اندازی Tailwind و RTL.
-- [ ] تنظیم Lint و Format.
-- [ ] ایجاد ساختار پوشه‌ها بر اساس `ARCHITECTURE.md`.
-- [ ] ثبت قواعد import و مرزهای ماژول.
-- [ ] تنظیم Environment Validation.
-- [ ] تنظیم Logging پایه.
+- [x] ساخت پروژه Next.js + TypeScript.
+- [x] راه‌اندازی Tailwind و RTL (همراه با فونت Self-hosted `Vazirmatn`).
+- [x] تنظیم Lint و Format.
+- [x] ایجاد ساختار پوشه‌ها بر اساس `ARCHITECTURE.md`.
+- [x] ثبت قواعد import و مرزهای ماژول.
+- [x] تنظیم Environment Validation.
+- [x] تنظیم Logging پایه.
 
 خروجی: برنامه پایه با صفحات ساده و ساختار ماژولار.
 
@@ -36,13 +36,13 @@
 ## فاز 2 — دیتابیس و مدل پایه
 
 کارها:
-- [ ] انتخاب Prisma Provider بر اساس دیتابیس واقعی.
-- [ ] تعریف Schema نهایی (شامل `Business.isActive`، `Media.businessId` و `@db.Text` برای فیلدهای متنی بلند در MySQL/MariaDB).
-- [ ] ایجاد migration اولیه.
-- [ ] پیاده‌سازی Repositoryهای Business، User، Product، Media و Session.
-- [ ] Seed اولیه Business و BusinessSettings.
-- [ ] ایجاد مدیر اولیه از روش امن و پیاده‌سازی اسکریپت CLI بازنشانی رمز (`admin:reset-password`).
-- [ ] تست ارتباط و تراکنش دیتابیس.
+- [x] انتخاب Prisma Provider بر اساس دیتابیس واقعی (`mysql`).
+- [x] تعریف Schema نهایی (شامل `Business.isActive`، `Media.businessId` و `@db.Text` برای فیلدهای متنی بلند در MySQL/MariaDB).
+- [x] ایجاد migration اولیه.
+- [x] پیاده‌سازی Repositoryهای Business، User، Product، Media و Session.
+- [x] Seed اولیه Business و BusinessSettings.
+- [x] ایجاد مدیر اولیه از روش امن و پیاده‌سازی اسکریپت CLI بازنشانی رمز (`admin:reset-password`).
+- [x] تست ارتباط و تراکنش دیتابیس.
 
 معیار پذیرش: نصب تازه بتواند migration و Seed را اجرا کند؛ هیچ Secret در Git نباشد.
 

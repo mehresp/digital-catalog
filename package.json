@@ -12,7 +12,13 @@
     "test": "vitest run",
     "prisma:generate": "prisma generate",
     "prisma:migrate:dev": "prisma migrate dev",
-    "prisma:migrate:deploy": "prisma migrate deploy"
+    "prisma:migrate:deploy": "prisma migrate deploy",
+    "db:seed": "node --env-file-if-exists=.env --import tsx prisma/seed.ts",
+    "admin:create": "node --env-file-if-exists=.env --import tsx scripts/admin-create.ts",
+    "admin:reset-password": "node --env-file-if-exists=.env --import tsx scripts/admin-reset-password.ts"
+  },
+  "prisma": {
+    "seed": "node --env-file-if-exists=.env --import tsx prisma/seed.ts"
   },
   "dependencies": {
     "@fontsource/vazirmatn": "5.3.1",
@@ -35,6 +41,7 @@
     "prettier": "3.10.3",
     "prisma": "6.19.3",
     "tailwindcss": "4.3.5",
+    "tsx": "4.23.16",
     "typescript": "5.9.3",
     "vitest": "5.1.2"
   },

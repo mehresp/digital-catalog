@@ -2,11 +2,9 @@
 
 ## 1. وضعیت انتخاب دیتابیس
 
-تصمیم محصول: استفاده از دیتابیس ارائه‌شده توسط هاست.
+تصمیم محصول: استفاده از دیتابیس **MySQL** ارائه‌شده توسط هاست ابری (و MySQL 8.4 در Docker برای توسعه محلی).
 
-موتور دقیق هنوز باید از پنل هاست تأیید شود؛ مانند MySQL یا MariaDB. پس از تأیید، مقدار `provider` در `schema.prisma` مطابق همان موتور تنظیم و migrationها برای همان Provider تولید می‌شوند.
-
-> در Prisma، Provider دیتابیس صرفاً یک مقدار قابل تغییر در Environment نیست؛ انتخاب Provider در Schema و migrationهای تولیدشده اثر دارد. بنابراین تا قبل از شناسایی موتور واقعی هاست نباید migration نهایی تولید و منتشر شود.
+مقدار `provider = "mysql"` در `prisma/schema.prisma` تنظیم شده و migration اولیه زیر مسیر `prisma/migrations/` ایجاد شده است. برای محیط توسعه محلی، اسکریپت `docker/mysql/init.sql` و فایل `docker-compose.yml` دسترسی لازم برای Shadow Database دستور `prisma migrate dev` را فراهم می‌کنند.
 
 ## 2. اصول مدل داده
 

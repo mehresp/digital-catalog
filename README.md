@@ -2,7 +2,7 @@
 
 کاتالوگ دیجیتال محصولات با لینک و QR Code ثابت؛ مدیر از پنل وب محصولات و اطلاعات کسب‌وکار را مدیریت می‌کند و مشتری با اسکن QR، آخرین نسخه کاتالوگ را بدون ثبت‌نام مشاهده می‌کند.
 
-> وضعیت این مخزن: اسناد نیازمندی و طراحی اولیه. جزئیات اجرایی وابسته به نسخه نهایی فریم‌ورک، موتور دیتابیس و امکانات واقعی هاست، هنگام شروع پیاده‌سازی تثبیت می‌شوند.
+> وضعیت مخزن: فازهای ۰ (محلی)، ۱ (Bootstrap) و ۲ (دیتابیس MySQL، Schema، Repositoryها، Seed و ابزارهای CLI مدیریت) تکمیل شده‌اند. مستندات فنی در پوشه `docs/` قرار دارند.
 
 ## هدف
 
@@ -73,35 +73,41 @@
 7. پیاده‌سازی کاتالوگ عمومی، پنل مدیریت، آپلود رسانه و QR.
 8. تست امنیت، تست عملکرد و استقرار آزمایشی.
 
-دستورهای دقیق npm باید در زمان ایجاد کد و با نسخه واقعی ابزارها در `package.json` ثبت شوند. نمونه فرایند عمومی برای محیط توسعه محلی (`local`):
+فرایند راه‌اندازی و اجرا در محیط توسعه محلی (`local`):
 
 ```bash
 npm install
 cp .env.example .env
-# مقادیر .env را با مشخصات محیط واقعی تکمیل کنید
-npx prisma generate
-npx prisma migrate deploy
+# مقادیر .env را با مشخصات محیط محلی یا واقعی تکمیل کنید
+docker compose up -d
+npm run prisma:generate
+npm run prisma:migrate:deploy
 npm run db:seed
 npm run dev
 ```
 
-*(در محیط Production به‌جای `npm install` از `npm ci` استفاده کنید؛ جزئیات کامل در `DEPLOYMENT.md` آمده است.)*
+*(در محیط Production به‌جای `npm install` از `npm ci` استفاده کنید و برای جزئیات استقرار به `docs/DEPLOYMENT.md` مراجعه نمایید.)*
 
-اسکریپت‌های `db:seed`، `admin:create`، `admin:reset-password` و سایر فرمان‌های پیشنهادی باید هنگام پیاده‌سازی تعریف و مستند شوند؛ تا قبل از ایجاد آن‌ها نباید فرض کرد همین نام‌ها در پروژه قابل اجرا هستند.
+اسکریپت‌های مدیریتی و کنترلی پیاده‌شده در `package.json`:
+- `npm run db:seed` — ایجاد idempotent کسب‌وکار اولیه، تنظیمات پیش‌فرض و مدیر اولیه از متغیرهای محیطی.
+- `npm run admin:create` — ساخت مدیر جدید با `--username` (یا `ADMIN_USERNAME`) و `ADMIN_PASSWORD` / ورودی تعاملی امن.
+- `npm run admin:reset-password` — بازنشانی گذرواژه مدیر و ابطال هم‌زمان تمام نشست‌های فعال او در دیتابیس.
+- `npm run prisma:migrate:dev` و `npm run prisma:migrate:deploy` — مدیریت migrationها.
+- `npm run typecheck`، `npm run lint`، `npm run test` و `npm run build` — بررسی نوع، کد، تست‌ها و بیلد Production.
 
 ## ساختار اسناد
 
-- `PRD.md`: نیازمندی‌ها و محدوده محصول
-- `ARCHITECTURE.md`: معماری، مرزبندی ماژول‌ها و قواعد وابستگی
-- `DATABASE.md`: مدل داده و روابط
-- `API.md`: قرارداد API
-- `ROADMAP.md`: فازها و معیار پذیرش
-- `DEPLOYMENT.md`: استقرار و سازگاری هاست
-- `SECURITY.md`: الزامات امنیتی
-- `DECISIONS.md`: تصمیم‌ها، فرض‌ها و موارد باز
-- `CONTRIBUTING.md`: راهنمای مشارکت در GitHub
-- `MASTER_PROMPT.md`: دستورالعمل توسعه با کمک هوش مصنوعی
-- `.env.example`: نمونه متغیرهای محیطی
+- `docs/PRD.md`: نیازمندی‌ها و محدوده محصول
+- `docs/ARCHITECTURE.md`: معماری، مرزبندی ماژول‌ها و قواعد وابستگی
+- `docs/DATABASE.md`: مدل داده و روابط
+- `docs/API.md`: قرارداد API
+- `docs/ROADMAP.md`: فازها و معیار پذیرش
+- `docs/DEPLOYMENT.md`: استقرار و سازگاری هاست
+- `docs/SECURITY.md`: الزامات امنیتی
+- `docs/DECISIONS.md`: تصمیم‌ها، فرض‌ها و موارد باز
+- `docs/CONTRIBUTING.md`: راهنمای مشارکت در GitHub
+- `docs/MASTER_PROMPT.md`: دستورالعمل توسعه با کمک هوش مصنوعی
+- `.env.example`: نمونه متغیرهای محیطی (در ریشه مخزن)
 
 ## انتشار عمومی در GitHub
 
