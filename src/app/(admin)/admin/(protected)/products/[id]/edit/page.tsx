@@ -5,11 +5,7 @@ import { ProductFormClient } from '@/modules/products/presentation/ProductFormCl
 
 export const dynamic = 'force-dynamic';
 
-export default async function EditProductPage({
-  params,
-}: {
-  params: Promise<{ id: string }>;
-}) {
+export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const auth = await requireAdminPageSession();
   const { id } = await params;
   const { productService } = getServices();

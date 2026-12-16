@@ -26,6 +26,9 @@ jobs:
       - name: Generate Prisma Client
         run: npm run prisma:generate
 
+      - name: Format check
+        run: npm run format:check
+
       - name: Type check
         run: npm run typecheck
 

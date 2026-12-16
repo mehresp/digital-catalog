@@ -1,10 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import type { CatalogThemeProps } from '../../types';
-import {
-  STOCK_STATUS_LABELS,
-  formatPublicPriceText,
-  toTelHref,
-} from '../../shared/format';
+import { STOCK_STATUS_LABELS, formatPublicPriceText, toTelHref } from '../../shared/format';
 
 const STOCK_BADGE_STYLES = {
   AVAILABLE: 'border-emerald-200 bg-emerald-50 text-emerald-800',
@@ -128,7 +124,11 @@ export function CorporateCatalogView({ catalog }: CatalogThemeProps) {
             <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
               {business.address ? <span>نشانی: {business.address}</span> : null}
               {business.phone ? (
-                <a href={toTelHref(business.phone)} dir="ltr" className="font-medium text-slate-800 hover:underline">
+                <a
+                  href={toTelHref(business.phone)}
+                  dir="ltr"
+                  className="font-medium text-slate-800 hover:underline"
+                >
                   {business.phone}
                 </a>
               ) : null}

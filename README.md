@@ -92,6 +92,7 @@ npm run dev
 - `npm run db:seed` — ایجاد idempotent کسب‌وکار اولیه، تنظیمات پیش‌فرض و مدیر اولیه از متغیرهای محیطی.
 - `npm run admin:create` — ساخت مدیر جدید با `--username` (یا `ADMIN_USERNAME`) و `ADMIN_PASSWORD` / ورودی تعاملی امن.
 - `npm run admin:reset-password` — بازنشانی گذرواژه مدیر و ابطال هم‌زمان تمام نشست‌های فعال او در دیتابیس.
+- `npm run maintenance:cleanup` (و `npm run maintenance:cleanup -- --dry-run`) — پاک‌سازی نشست‌های منقضی، رکوردهای قدیمی throttle و فایل‌های رسانه بدون ارجاع.
 - `npm run prisma:migrate:dev` و `npm run prisma:migrate:deploy` — مدیریت migrationها.
 - `npm run typecheck`، `npm run lint`، `npm run test` و `npm run build` — بررسی نوع، کد، تست‌های واحد و یکپارچه (MySQL) و بیلد Production (همچنین در `.github/workflows/ci.yml` اجرا می‌شوند).
 

@@ -100,8 +100,7 @@ export class BusinessSettingsService {
     }
 
     const nextPhone = input.phone !== undefined ? validatePhone(input.phone) : undefined;
-    const nextWebsite =
-      input.website !== undefined ? validateWebsiteUrl(input.website) : undefined;
+    const nextWebsite = input.website !== undefined ? validateWebsiteUrl(input.website) : undefined;
 
     let nextAddress: string | null | undefined;
     if (input.address !== undefined) {

@@ -1,21 +1,26 @@
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import {
-  VALID_MEDIA_FILENAME_REGEX,
-  detectImageFormatByMagicBytes,
-} from './domain/media-storage';
+import { VALID_MEDIA_FILENAME_REGEX, detectImageFormatByMagicBytes } from './domain/media-storage';
 import { SharpImageProcessor } from './infrastructure/sharp-image-processor';
 
 describe('media magic bytes, filename guard, and Sharp processor', () => {
   it('detects JPEG, PNG, and WebP magic bytes and rejects SVG/HTML/arbitrary payloads', () => {
-    expect(detectImageFormatByMagicBytes(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0]))).toBe('jpeg');
     expect(
-      detectImageFormatByMagicBytes(Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0])),
+      detectImageFormatByMagicBytes(Buffer.from([0xff, 0xd8, 0xff, 0xe0, 0, 0, 0, 0, 0, 0, 0, 0])),
+    ).toBe('jpeg');
+    expect(
+      detectImageFormatByMagicBytes(
+        Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0, 0, 0, 0]),
+      ),
     ).toBe('png');
     expect(detectImageFormatByMagicBytes(Buffer.from('RIFF1234WEBP', 'ascii'))).toBe('webp');
 
-    expect(detectImageFormatByMagicBytes(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>'))).toBeNull();
-    expect(detectImageFormatByMagicBytes(Buffer.from('<html><script>alert(1)</script></html>'))).toBeNull();
+    expect(
+      detectImageFormatByMagicBytes(Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>')),
+    ).toBeNull();
+    expect(
+      detectImageFormatByMagicBytes(Buffer.from('<html><script>alert(1)</script></html>')),
+    ).toBeNull();
   });
 
   it('rejects path traversal filenames and enforces strict .webp format', () => {

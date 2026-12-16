@@ -55,9 +55,18 @@ export interface ReorderProductItem {
   sortOrder: number;
 }
 
+export type ProductSortOption = 'sortOrder' | 'newest' | 'name';
+
 export interface ListProductsOptions {
   page?: number;
   pageSize?: number;
+  sort?: ProductSortOption;
+}
+
+export interface ProductStats {
+  total: number;
+  active: number;
+  outOfStock: number;
 }
 
 export interface PaginatedProducts {

@@ -5,10 +5,23 @@ import { ProductListClient } from '@/modules/products/presentation/ProductListCl
 
 export const dynamic = 'force-dynamic';
 
-export default async function AdminProductsPage() {
+export default async function AdminProductsPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
   const auth = await requireAdminPageSession();
+  const resolvedSearchParams = await searchParams;
+  const requestedPage = Math.max(1, Number(resolvedSearchParams.page ?? '1') || 1);
+
   const { productService } = getServices();
-  const result = await productService.list(auth.user.businessId, { page: 1, pageSize: 100 });
+  const result = await productService.list(auth.user.businessId, {
+    page: requestedPage,
+    pageSize: 50,
+  });
+
+  const totalPages = Math.max(1, Math.ceil(result.meta.total / result.meta.pageSize));
+  const currentPage = result.meta.page;
 
   return (
     <div className="space-y-5">
@@ -28,6 +41,35 @@ export default async function AdminProductsPage() {
       </div>
 
       <ProductListClient initialProducts={result.items} />
+
+      {totalPages > 1 ? (
+        <nav
+          aria-label="صفحه‌بندی محصولات"
+          className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm"
+        >
+          <span className="text-slate-600">
+            صفحه {currentPage} از {totalPages} (مجموع {result.meta.total} محصول)
+          </span>
+          <div className="flex items-center gap-2">
+            {currentPage > 1 ? (
+              <Link
+                href={`/admin/products?page=${currentPage - 1}`}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
+              >
+                صفحه قبل
+              </Link>
+            ) : null}
+            {currentPage < totalPages ? (
+              <Link
+                href={`/admin/products?page=${currentPage + 1}`}
+                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
+              >
+                صفحه بعد
+              </Link>
+            ) : null}
+          </div>
+        </nav>
+      ) : null}
     </div>
   );
 }

@@ -26,11 +26,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function PublicCatalogPage({
-  params,
-}: {
-  params: Promise<{ slug: string }>;
-}) {
+export default async function PublicCatalogPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
   const { getPublicCatalog } = getServices();
   const catalog = await getPublicCatalog.execute(slug);

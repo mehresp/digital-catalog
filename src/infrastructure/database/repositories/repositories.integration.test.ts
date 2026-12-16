@@ -150,6 +150,14 @@ describe('Prisma repositories integration (MySQL)', () => {
     const catalogBefore = await repos.products.listActiveForCatalog(biz.id);
     expect(catalogBefore.map((p) => p.id)).toEqual([p2.id, p1.id]);
 
+    // Verify exact DB stats and sort options
+    const stats = await repos.products.getStats(biz.id);
+    expect(stats).toEqual({ total: 3, active: 2, outOfStock: 0 });
+    const sortedByName = await repos.products.listForBusiness(biz.id, { sort: 'name' });
+    expect(sortedByName.items).toHaveLength(3);
+    const sortedByNewest = await repos.products.listForBusiness(biz.id, { sort: 'newest' });
+    expect(sortedByNewest.items[0]?.id).toBe(pHidden.id);
+
     // Reorder atomically
     await repos.products.reorderInTransaction(biz.id, [
       { id: p1.id, sortOrder: 0 },

@@ -26,6 +26,7 @@ import {
   GET as getSettingsRoute,
   PATCH as patchSettingsRoute,
 } from '@/app/api/admin/settings/route';
+import { GET as getHealthRoute } from '@/app/api/health/route';
 import { GET as getPublicCatalogRoute } from '@/app/api/public/catalog/[slug]/route';
 import { GET as serveMediaRoute } from '@/app/media/[filename]/route';
 import { createRepositories } from '@/infrastructure/database/repositories';
@@ -102,7 +103,7 @@ describe('MVP full HTTP route handler flow (live MySQL + Sharp + local media)', 
         hmacSha256Hex(secret, `login:user:${testUsername.toLowerCase()}`),
       );
       await repos.authThrottles.resetByKeyHash(
-        hmacSha256Hex(secret, `login:ip-user:direct:${(`other_${testUsername}`).toLowerCase()}`),
+        hmacSha256Hex(secret, `login:ip-user:direct:${`other_${testUsername}`.toLowerCase()}`),
       );
     }
 
@@ -121,10 +122,14 @@ describe('MVP full HTTP route handler flow (live MySQL + Sharp + local media)', 
   });
 
   it('executes complete auth, rate limit, CSRF, media, product CRUD, settings, catalog, QR, and logout flow', async () => {
+    // 0. Healthcheck verifies live database readiness
+    const healthRes = await getHealthRoute();
+    expect(healthRes.status).toBe(200);
+    const healthJson = (await healthRes.json()) as { data: { status: string; database: string } };
+    expect(healthJson.data).toEqual({ status: 'ok', database: 'ok' });
+
     // 1. Unauthenticated admin call -> 401
-    const unauthRes = await listProductsRoute(
-      new Request(`${APP_URL}/api/admin/products`),
-    );
+    const unauthRes = await listProductsRoute(new Request(`${APP_URL}/api/admin/products`));
     expect(unauthRes.status).toBe(401);
 
     // 2. Rate limiting after 5 consecutive failed logins
@@ -220,7 +225,10 @@ describe('MVP full HTTP route handler flow (live MySQL + Sharp + local media)', 
       .png()
       .toBuffer();
     const pngForm = new FormData();
-    pngForm.append('file', new File([new Uint8Array(samplePng)], 'photo.png', { type: 'image/png' }));
+    pngForm.append(
+      'file',
+      new File([new Uint8Array(samplePng)], 'photo.png', { type: 'image/png' }),
+    );
     const uploadRes = await uploadMediaRoute(
       new Request(`${APP_URL}/api/admin/media`, {
         method: 'POST',

@@ -55,10 +55,7 @@ export async function hashPassword(plainPassword: string): Promise<string> {
 /**
  * Verifies a plaintext password against a stored scrypt hash in constant time.
  */
-export async function verifyPassword(
-  plainPassword: string,
-  storedHash: string,
-): Promise<boolean> {
+export async function verifyPassword(plainPassword: string, storedHash: string): Promise<boolean> {
   if (!plainPassword || !storedHash) {
     return false;
   }

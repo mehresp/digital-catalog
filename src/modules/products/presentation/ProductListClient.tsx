@@ -51,7 +51,8 @@ export function ProductListClient({ initialProducts }: { initialProducts: AdminP
     } catch (error) {
       setFeedback({
         type: 'error',
-        text: error instanceof AdminApiClientError ? error.message : 'به‌روزرسانی وضعیت ناموفق بود.',
+        text:
+          error instanceof AdminApiClientError ? error.message : 'به‌روزرسانی وضعیت ناموفق بود.',
       });
     } finally {
       setBusyId(null);

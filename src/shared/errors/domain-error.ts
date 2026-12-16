@@ -81,7 +81,10 @@ export class UnsupportedMediaTypeError extends DomainError {
 export class RateLimitError extends DomainError {
   public readonly retryAfterSeconds: number;
 
-  constructor(retryAfterSeconds: number, message = 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید.') {
+  constructor(
+    retryAfterSeconds: number,
+    message = 'تعداد درخواست‌ها بیش از حد مجاز است. لطفاً کمی بعد دوباره تلاش کنید.',
+  ) {
     super('RATE_LIMITED', 429, message);
     this.retryAfterSeconds = Math.max(1, Math.ceil(retryAfterSeconds));
   }

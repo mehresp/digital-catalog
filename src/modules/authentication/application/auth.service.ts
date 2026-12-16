@@ -91,7 +91,10 @@ export class AuthService {
     };
   }
 
-  async validateSession(rawToken: string, now: Date = new Date()): Promise<ValidatedSession | null> {
+  async validateSession(
+    rawToken: string,
+    now: Date = new Date(),
+  ): Promise<ValidatedSession | null> {
     if (!rawToken || rawToken.length < 16) {
       return null;
     }

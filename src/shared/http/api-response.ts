@@ -8,15 +8,8 @@ import {
   ValidationError,
 } from '@/shared/errors/domain-error';
 
-export function okJson<T>(
-  data: T,
-  meta?: Record<string, unknown>,
-  status = 200,
-): NextResponse {
-  return NextResponse.json(
-    meta ? { data, meta } : { data },
-    { status },
-  );
+export function okJson<T>(data: T, meta?: Record<string, unknown>, status = 200): NextResponse {
+  return NextResponse.json(meta ? { data, meta } : { data }, { status });
 }
 
 export function noContent(): NextResponse {

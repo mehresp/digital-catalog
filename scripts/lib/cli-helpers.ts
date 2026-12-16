@@ -17,7 +17,11 @@ export function parseFlagValue(args: string[], flagName: string): string | undef
 }
 
 export function resolveUsername(args: string[], fallbackEnvName = 'ADMIN_USERNAME'): string {
-  const username = (parseFlagValue(args, '--username') ?? process.env[fallbackEnvName] ?? '').trim();
+  const username = (
+    parseFlagValue(args, '--username') ??
+    process.env[fallbackEnvName] ??
+    ''
+  ).trim();
   if (!ADMIN_USERNAME_REGEX.test(username)) {
     throw new ValidationError(
       'نام کاربری باید بین ۳ تا ۶۴ کاراکتر و شامل حروف انگلیسی، ارقام یا _ . - باشد.',

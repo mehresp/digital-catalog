@@ -8,10 +8,7 @@ import {
   ValidationError,
 } from '@/shared/errors/domain-error';
 import type { MediaRepository } from '../domain/media.repository';
-import {
-  detectImageFormatByMagicBytes,
-  type MediaStorage,
-} from '../domain/media-storage';
+import { detectImageFormatByMagicBytes, type MediaStorage } from '../domain/media-storage';
 import type { ImageProcessor } from '../infrastructure/sharp-image-processor';
 
 export interface UploadedMediaDto {

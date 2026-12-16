@@ -101,7 +101,8 @@ export async function requireAdminApiAuth(
     throw new UnauthorizedError('نشست معتبر مدیریت وجود ندارد. لطفاً وارد شوید.');
   }
 
-  const requireCsrf = options.requireCsrf ?? (request.method !== 'GET' && request.method !== 'HEAD');
+  const requireCsrf =
+    options.requireCsrf ?? (request.method !== 'GET' && request.method !== 'HEAD');
   if (requireCsrf) {
     const { env } = getServices();
     assertCsrfValid(request, env.APP_URL, env.SESSION_SECRET, session.sessionId);

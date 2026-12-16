@@ -310,11 +310,7 @@ export function ProductFormClient({
           disabled={submitting || uploading}
           className="rounded-lg bg-slate-900 px-5 py-2 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
         >
-          {submitting
-            ? 'در حال ذخیره...'
-            : mode === 'create'
-              ? 'ثبت محصول'
-              : 'ذخیره تغییرات'}
+          {submitting ? 'در حال ذخیره...' : mode === 'create' ? 'ثبت محصول' : 'ذخیره تغییرات'}
         </button>
       </div>
     </form>

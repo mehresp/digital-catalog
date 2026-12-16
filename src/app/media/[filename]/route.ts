@@ -2,10 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServices } from '@/infrastructure/config/container';
 import { VALID_MEDIA_FILENAME_REGEX } from '@/modules/media';
 
-export async function GET(
-  _request: Request,
-  context: { params: Promise<{ filename: string }> },
-) {
+export async function GET(_request: Request, context: { params: Promise<{ filename: string }> }) {
   const { filename } = await context.params;
   if (!VALID_MEDIA_FILENAME_REGEX.test(filename)) {
     return NextResponse.json(

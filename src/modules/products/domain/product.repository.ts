@@ -3,6 +3,7 @@ import type {
   ListProductsOptions,
   PaginatedProducts,
   ProductRecord,
+  ProductStats,
   ReorderProductItem,
   UpdateProductInput,
 } from './product';
@@ -10,6 +11,7 @@ import type {
 export interface ProductRepository {
   findByIdForBusiness(id: string, businessId: string): Promise<ProductRecord | null>;
   listForBusiness(businessId: string, options?: ListProductsOptions): Promise<PaginatedProducts>;
+  getStats(businessId: string): Promise<ProductStats>;
   listActiveForCatalog(businessId: string): Promise<ProductRecord[]>;
   create(input: CreateProductInput): Promise<ProductRecord>;
   update(id: string, businessId: string, input: UpdateProductInput): Promise<ProductRecord>;

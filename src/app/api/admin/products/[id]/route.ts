@@ -1,8 +1,5 @@
 import { z } from 'zod';
-import {
-  getServices,
-  revalidateCatalogForBusiness,
-} from '@/infrastructure/config/container';
+import { getServices, revalidateCatalogForBusiness } from '@/infrastructure/config/container';
 import { requireAdminApiAuth } from '@/modules/authentication/presentation/session-cookie';
 import { handleApiError, noContent, okJson, parseJsonBody } from '@/shared/http/api-response';
 
@@ -18,10 +15,7 @@ const updateProductSchema = z.object({
   sortOrder: z.number().int().min(0).optional(),
 });
 
-export async function GET(
-  request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function GET(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdminApiAuth(request, { requireCsrf: false });
     const { id } = await context.params;
@@ -33,10 +27,7 @@ export async function GET(
   }
 }
 
-export async function PATCH(
-  request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdminApiAuth(request, { requireCsrf: true });
     const { id } = await context.params;
@@ -51,10 +42,7 @@ export async function PATCH(
   }
 }
 
-export async function DELETE(
-  request: Request,
-  context: { params: Promise<{ id: string }> },
-) {
+export async function DELETE(request: Request, context: { params: Promise<{ id: string }> }) {
   try {
     const auth = await requireAdminApiAuth(request, { requireCsrf: true });
     const { id } = await context.params;

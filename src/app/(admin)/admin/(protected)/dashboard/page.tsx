@@ -10,15 +10,14 @@ export const dynamic = 'force-dynamic';
 export default async function AdminDashboardPage() {
   const auth = await requireAdminPageSession();
   const { env, repos, productService } = getServices();
-  const [business, productsResult] = await Promise.all([
+  const [business, stats] = await Promise.all([
     repos.businesses.findById(auth.user.businessId),
-    productService.list(auth.user.businessId, { page: 1, pageSize: 100 }),
+    productService.getStats(auth.user.businessId),
   ]);
 
-  const products = productsResult.items;
-  const totalCount = productsResult.meta.total;
-  const activeCount = products.filter((p) => p.isActive).length;
-  const outOfStockCount = products.filter((p) => p.stockStatus === 'OUT_OF_STOCK').length;
+  const totalCount = stats.total;
+  const activeCount = stats.active;
+  const outOfStockCount = stats.outOfStock;
   const currentThemeId = business?.settings?.themeId ?? 'corporate';
   const currentThemeName =
     themeMetadataList.find((t) => t.id === currentThemeId)?.name ?? currentThemeId;

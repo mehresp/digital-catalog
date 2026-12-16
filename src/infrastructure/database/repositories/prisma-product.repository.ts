@@ -5,6 +5,7 @@ import type {
   PaginatedProducts,
   ProductRecord,
   ProductRepository,
+  ProductStats,
   ReorderProductItem,
   UpdateProductInput,
 } from '@/modules/products';
@@ -26,10 +27,17 @@ export class PrismaProductRepository implements ProductRepository {
     const page = Math.max(1, options.page ?? 1);
     const pageSize = Math.min(100, Math.max(1, options.pageSize ?? 50));
 
+    const orderBy =
+      options.sort === 'newest'
+        ? [{ createdAt: 'desc' as const }, { id: 'desc' as const }]
+        : options.sort === 'name'
+          ? [{ name: 'asc' as const }, { id: 'asc' as const }]
+          : [{ sortOrder: 'asc' as const }, { createdAt: 'asc' as const }, { id: 'asc' as const }];
+
     const [items, total] = await Promise.all([
       this.prisma.product.findMany({
         where: { businessId },
-        orderBy: [{ sortOrder: 'asc' }, { createdAt: 'asc' }, { id: 'asc' }],
+        orderBy,
         skip: (page - 1) * pageSize,
         take: pageSize,
       }),
@@ -37,6 +45,16 @@ export class PrismaProductRepository implements ProductRepository {
     ]);
 
     return { items, total, page, pageSize };
+  }
+
+  async getStats(businessId: string): Promise<ProductStats> {
+    const [total, active, outOfStock] = await Promise.all([
+      this.prisma.product.count({ where: { businessId } }),
+      this.prisma.product.count({ where: { businessId, isActive: true } }),
+      this.prisma.product.count({ where: { businessId, stockStatus: 'OUT_OF_STOCK' } }),
+    ]);
+
+    return { total, active, outOfStock };
   }
 
   async listActiveForCatalog(businessId: string): Promise<ProductRecord[]> {

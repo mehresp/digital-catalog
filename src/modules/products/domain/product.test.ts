@@ -3,12 +3,12 @@ import { validateProductPrice } from './product';
 
 describe('validateProductPrice', () => {
   it('accepts valid FIXED prices including zero and 18-digit amounts', () => {
-    expect(
-      validateProductPrice({ priceType: 'FIXED', priceAmount: '0', priceText: null }),
-    ).toEqual({
-      priceAmount: 0n,
-      priceText: null,
-    });
+    expect(validateProductPrice({ priceType: 'FIXED', priceAmount: '0', priceText: null })).toEqual(
+      {
+        priceAmount: 0n,
+        priceText: null,
+      },
+    );
 
     expect(
       validateProductPrice({
@@ -23,12 +23,8 @@ describe('validateProductPrice', () => {
   });
 
   it('rejects leading zeros, negative values, 19-digit BigInt overflow, and non-empty priceText in FIXED mode', () => {
-    expect(() =>
-      validateProductPrice({ priceType: 'FIXED', priceAmount: '000100' }),
-    ).toThrow();
-    expect(() =>
-      validateProductPrice({ priceType: 'FIXED', priceAmount: '-5000' }),
-    ).toThrow();
+    expect(() => validateProductPrice({ priceType: 'FIXED', priceAmount: '000100' })).toThrow();
+    expect(() => validateProductPrice({ priceType: 'FIXED', priceAmount: '-5000' })).toThrow();
     expect(() =>
       validateProductPrice({ priceType: 'FIXED', priceAmount: '1000000000000000000' }),
     ).toThrow();
@@ -51,9 +47,7 @@ describe('validateProductPrice', () => {
   });
 
   it('rejects empty priceText or non-null priceAmount in CUSTOM mode', () => {
-    expect(() =>
-      validateProductPrice({ priceType: 'CUSTOM', priceText: '   ' }),
-    ).toThrow();
+    expect(() => validateProductPrice({ priceType: 'CUSTOM', priceText: '   ' })).toThrow();
     expect(() =>
       validateProductPrice({
         priceType: 'CUSTOM',

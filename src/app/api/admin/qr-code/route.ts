@@ -1,11 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServices } from '@/infrastructure/config/container';
 import { requireAdminApiAuth } from '@/modules/authentication/presentation/session-cookie';
-import {
-  QR_DEFAULT_SIZE,
-  buildCanonicalCatalogUrl,
-  type QrOutputFormat,
-} from '@/modules/qr-code';
+import { QR_DEFAULT_SIZE, buildCanonicalCatalogUrl, type QrOutputFormat } from '@/modules/qr-code';
 import { NotFoundError, ValidationError } from '@/shared/errors/domain-error';
 import { handleApiError } from '@/shared/http/api-response';
 

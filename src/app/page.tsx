@@ -16,7 +16,9 @@ export default async function HomePage() {
       <h1 className="text-2xl font-bold text-slate-900">کاتالوگ دیجیتال مبتنی بر QR</h1>
       <p className="mt-3 text-sm text-slate-600">
         هنوز کسب‌وکار فعالی برای این استقرار راه‌اندازی نشده است. لطفاً اسکریپت{' '}
-        <code className="rounded bg-slate-200 px-1.5 py-0.5 font-mono text-xs">npm run db:seed</code>{' '}
+        <code className="rounded bg-slate-200 px-1.5 py-0.5 font-mono text-xs">
+          npm run db:seed
+        </code>{' '}
         را اجرا کنید.
       </p>
     </main>

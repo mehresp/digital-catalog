@@ -1,8 +1,5 @@
 import { z } from 'zod';
-import {
-  getServices,
-  revalidateCatalogForBusiness,
-} from '@/infrastructure/config/container';
+import { getServices, revalidateCatalogForBusiness } from '@/infrastructure/config/container';
 import { requireAdminApiAuth } from '@/modules/authentication/presentation/session-cookie';
 import { handleApiError, okJson, parseJsonBody } from '@/shared/http/api-response';
 
@@ -24,9 +21,12 @@ export async function GET(request: Request) {
     const url = new URL(request.url);
     const page = Number(url.searchParams.get('page') ?? '1') || 1;
     const pageSize = Number(url.searchParams.get('pageSize') ?? '50') || 50;
+    const rawSort = url.searchParams.get('sort');
+    const sort =
+      rawSort === 'newest' || rawSort === 'name' || rawSort === 'sortOrder' ? rawSort : 'sortOrder';
 
     const { productService } = getServices();
-    const result = await productService.list(auth.user.businessId, { page, pageSize });
+    const result = await productService.list(auth.user.businessId, { page, pageSize, sort });
     return okJson(result.items, result.meta);
   } catch (error) {
     return handleApiError(error);

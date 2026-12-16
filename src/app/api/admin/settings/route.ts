@@ -1,8 +1,5 @@
 import { z } from 'zod';
-import {
-  getServices,
-  revalidateCatalogForBusiness,
-} from '@/infrastructure/config/container';
+import { getServices, revalidateCatalogForBusiness } from '@/infrastructure/config/container';
 import { requireAdminApiAuth } from '@/modules/authentication/presentation/session-cookie';
 import { handleApiError, okJson, parseJsonBody } from '@/shared/http/api-response';
 

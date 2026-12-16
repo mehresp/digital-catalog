@@ -13,10 +13,7 @@ export function formatPublicPriceText(price: PublicProductPrice): string {
   return price.text;
 }
 
-export const STOCK_STATUS_LABELS: Record<
-  'AVAILABLE' | 'OUT_OF_STOCK' | 'COMING_SOON',
-  string
-> = {
+export const STOCK_STATUS_LABELS: Record<'AVAILABLE' | 'OUT_OF_STOCK' | 'COMING_SOON', string> = {
   AVAILABLE: 'موجود',
   OUT_OF_STOCK: 'ناموجود',
   COMING_SOON: 'به‌زودی',

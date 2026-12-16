@@ -1,10 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import type { CatalogThemeProps } from '../../types';
-import {
-  STOCK_STATUS_LABELS,
-  formatPublicPriceText,
-  toTelHref,
-} from '../../shared/format';
+import { STOCK_STATUS_LABELS, formatPublicPriceText, toTelHref } from '../../shared/format';
 
 const STOCK_TAG_STYLES = {
   AVAILABLE: 'bg-teal-400/15 text-teal-200 ring-1 ring-teal-400/30',

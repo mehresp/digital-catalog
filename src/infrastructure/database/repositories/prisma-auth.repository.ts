@@ -79,9 +79,7 @@ export class PrismaUserRepository implements UserRepository {
         data: { isActive },
       });
 
-      const deleted = !isActive
-        ? await tx.session.deleteMany({ where: { userId } })
-        : { count: 0 };
+      const deleted = !isActive ? await tx.session.deleteMany({ where: { userId } }) : { count: 0 };
 
       return { user, revokedCount: deleted.count };
     });

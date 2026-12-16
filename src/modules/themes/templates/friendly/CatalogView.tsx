@@ -1,10 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 import type { CatalogThemeProps } from '../../types';
-import {
-  STOCK_STATUS_LABELS,
-  formatPublicPriceText,
-  toTelHref,
-} from '../../shared/format';
+import { STOCK_STATUS_LABELS, formatPublicPriceText, toTelHref } from '../../shared/format';
 
 const STOCK_PILL_STYLES = {
   AVAILABLE: 'bg-emerald-100 text-emerald-800',

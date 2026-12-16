@@ -6,6 +6,7 @@ import {
   type ListProductsOptions,
   type PriceType,
   type ProductRecord,
+  type ProductStats,
   type ReorderProductItem,
   type StockStatus,
 } from '../domain/product';
@@ -90,6 +91,10 @@ export class ProductService {
       createdAt: product.createdAt.toISOString(),
       updatedAt: product.updatedAt.toISOString(),
     };
+  }
+
+  async getStats(businessId: string): Promise<ProductStats> {
+    return this.productRepo.getStats(businessId);
   }
 
   async list(businessId: string, options?: ListProductsOptions) {
@@ -217,7 +222,10 @@ export class ProductService {
           : null
         : undefined;
 
-    if (patch.sortOrder !== undefined && (!Number.isInteger(patch.sortOrder) || patch.sortOrder < 0)) {
+    if (
+      patch.sortOrder !== undefined &&
+      (!Number.isInteger(patch.sortOrder) || patch.sortOrder < 0)
+    ) {
       throw new ValidationError('ترتیب نمایش باید عدد صحیح غیرمنفی باشد.', [
         { field: 'sortOrder', message: 'sortOrder نامعتبر است.' },
       ]);

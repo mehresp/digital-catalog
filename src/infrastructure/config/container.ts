@@ -24,18 +24,8 @@ export function getServices() {
     env.SESSION_SECRET,
   );
   const actionRateLimiter = new ActionRateLimiter(repos.authThrottles, env.SESSION_SECRET);
-  const mediaService = new MediaService(
-    repos.media,
-    storage,
-    imageProcessor,
-    env.MAX_UPLOAD_BYTES,
-  );
-  const productService = new ProductService(
-    repos.products,
-    repos.media,
-    mediaService,
-    storage,
-  );
+  const mediaService = new MediaService(repos.media, storage, imageProcessor, env.MAX_UPLOAD_BYTES);
+  const productService = new ProductService(repos.products, repos.media, mediaService, storage);
   const businessSettingsService = new BusinessSettingsService(
     repos.businesses,
     repos.media,

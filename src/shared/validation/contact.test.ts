@@ -1,10 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import {
-  normalizeNumericInput,
-  toTelHref,
-  validatePhone,
-  validateWebsiteUrl,
-} from './contact';
+import { normalizeNumericInput, toTelHref, validatePhone, validateWebsiteUrl } from './contact';
 
 describe('contact and numeral validation helpers', () => {
   it('normalizes Persian and Arabic numerals and strips separators', () => {
