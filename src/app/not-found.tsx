@@ -1,5 +1,4 @@
-import Link from 'next/link';
-
+/* eslint-disable @next/next/no-html-link-for-pages */
 export default function NotFoundPage() {
   return (
     <main className="mx-auto flex min-h-screen max-w-lg flex-col items-center justify-center px-6 text-center">
@@ -8,12 +7,12 @@ export default function NotFoundPage() {
       <p className="mt-3 text-sm text-slate-600">
         ممکن است نشانی واردشده نادرست باشد یا کاتالوگ غیرفعال شده باشد.
       </p>
-      <Link
+      <a
         href="/"
         className="mt-6 rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-slate-800"
       >
         بازگشت به صفحه اصلی
-      </Link>
+      </a>
     </main>
   );
 }

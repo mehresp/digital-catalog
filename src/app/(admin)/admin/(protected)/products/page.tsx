@@ -1,27 +1,84 @@
+'use client';
+
 import Link from 'next/link';
-import { getServices } from '@/infrastructure/config/container';
-import { requireAdminPageSession } from '@/modules/authentication/presentation/session-cookie';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { Suspense, useEffect, useState } from 'react';
+import type { AdminProductDto } from '@/modules/products';
 import { ProductListClient } from '@/modules/products/presentation/ProductListClient';
+import { AdminApiClientError, adminFetch } from '@/shared/http/admin-client';
 
-export const dynamic = 'force-dynamic';
+interface ProductsListState {
+  items: AdminProductDto[];
+  page: number;
+  pageSize: number;
+  total: number;
+}
 
-export default async function AdminProductsPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ page?: string }>;
-}) {
-  const auth = await requireAdminPageSession();
-  const resolvedSearchParams = await searchParams;
-  const requestedPage = Math.max(1, Number(resolvedSearchParams.page ?? '1') || 1);
+function AdminProductsContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const requestedPage = Math.max(1, Number(searchParams.get('page') ?? '1') || 1);
 
-  const { productService } = getServices();
-  const result = await productService.list(auth.user.businessId, {
-    page: requestedPage,
-    pageSize: 50,
-  });
+  const [data, setData] = useState<ProductsListState | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const totalPages = Math.max(1, Math.ceil(result.meta.total / result.meta.pageSize));
-  const currentPage = result.meta.page;
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadProducts() {
+      try {
+        const res = await adminFetch<AdminProductDto[]>(
+          `/api/admin/products?page=${requestedPage}&pageSize=50`,
+        );
+        if (cancelled) return;
+        const meta = res.meta as { page?: number; pageSize?: number; total?: number } | undefined;
+        setData({
+          items: res.data ?? [],
+          page: Number(meta?.page ?? requestedPage),
+          pageSize: Number(meta?.pageSize ?? 50),
+          total: Number(meta?.total ?? res.data?.length ?? 0),
+        });
+      } catch (error) {
+        if (cancelled) return;
+        if (error instanceof AdminApiClientError && error.status === 401) {
+          router.replace('/admin/login');
+          return;
+        }
+        setErrorMessage(
+          error instanceof AdminApiClientError
+            ? error.message
+            : 'بارگذاری فهرست محصولات ناموفق بود.',
+        );
+      }
+    }
+
+    void loadProducts();
+    return () => {
+      cancelled = true;
+    };
+  }, [requestedPage, router]);
+
+  if (errorMessage) {
+    return (
+      <div
+        role="alert"
+        className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+      >
+        {errorMessage}
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+        در حال بارگذاری محصولات...
+      </div>
+    );
+  }
+
+  const totalPages = Math.max(1, Math.ceil(data.total / data.pageSize));
+  const currentPage = data.page;
 
   return (
     <div className="space-y-5">
@@ -40,7 +97,7 @@ export default async function AdminProductsPage({
         </Link>
       </div>
 
-      <ProductListClient initialProducts={result.items} />
+      <ProductListClient key={`${currentPage}-${data.items.length}`} initialProducts={data.items} />
 
       {totalPages > 1 ? (
         <nav
@@ -48,7 +105,7 @@ export default async function AdminProductsPage({
           className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm"
         >
           <span className="text-slate-600">
-            صفحه {currentPage} از {totalPages} (مجموع {result.meta.total} محصول)
+            صفحه {currentPage} از {totalPages} (مجموع {data.total} محصول)
           </span>
           <div className="flex items-center gap-2">
             {currentPage > 1 ? (
@@ -71,5 +128,19 @@ export default async function AdminProductsPage({
         </nav>
       ) : null}
     </div>
+  );
+}
+
+export default function AdminProductsPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+          در حال بارگذاری محصولات...
+        </div>
+      }
+    >
+      <AdminProductsContent />
+    </Suspense>
   );
 }

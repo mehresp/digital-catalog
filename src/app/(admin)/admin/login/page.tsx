@@ -1,13 +1,47 @@
-import { redirect } from 'next/navigation';
-import { getAdminSessionFromRequest } from '@/modules/authentication/presentation/session-cookie';
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
 import { LoginForm } from '@/modules/authentication/presentation/LoginForm';
 
-export const dynamic = 'force-dynamic';
+export default function AdminLoginPage() {
+  const router = useRouter();
+  const [ready, setReady] = useState(false);
 
-export default async function AdminLoginPage() {
-  const session = await getAdminSessionFromRequest();
-  if (session) {
-    redirect('/admin/dashboard');
+  useEffect(() => {
+    let cancelled = false;
+
+    async function checkSession() {
+      try {
+        const res = await fetch('/api/admin/auth/session', {
+          credentials: 'same-origin',
+          cache: 'no-store',
+        });
+        if (cancelled) return;
+        if (res.ok) {
+          router.replace('/admin/dashboard');
+          return;
+        }
+      } catch {
+        // Show login form if session check fails
+      }
+      if (!cancelled) {
+        setReady(true);
+      }
+    }
+
+    void checkSession();
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  if (!ready) {
+    return (
+      <main className="flex min-h-screen items-center justify-center bg-slate-100 px-4 py-12">
+        <p className="text-sm text-slate-500">در حال بارگذاری...</p>
+      </main>
+    );
   }
 
   return (

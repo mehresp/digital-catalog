@@ -1,13 +1,63 @@
-import { getServices } from '@/infrastructure/config/container';
-import { requireAdminPageSession } from '@/modules/authentication/presentation/session-cookie';
+'use client';
+
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import type { BusinessSettingsDto } from '@/modules/business-settings';
 import { SettingsFormClient } from '@/modules/business-settings/presentation/SettingsFormClient';
+import { AdminApiClientError, adminFetch } from '@/shared/http/admin-client';
 
-export const dynamic = 'force-dynamic';
+export default function AdminSettingsPage() {
+  const router = useRouter();
+  const [settings, setSettings] = useState<BusinessSettingsDto | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-export default async function AdminSettingsPage() {
-  const auth = await requireAdminPageSession();
-  const { businessSettingsService } = getServices();
-  const settings = await businessSettingsService.getSettings(auth.user.businessId);
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadSettings() {
+      try {
+        const res = await adminFetch<BusinessSettingsDto>('/api/admin/settings');
+        if (!cancelled) {
+          setSettings(res.data);
+        }
+      } catch (error) {
+        if (cancelled) return;
+        if (error instanceof AdminApiClientError && error.status === 401) {
+          router.replace('/admin/login');
+          return;
+        }
+        setErrorMessage(
+          error instanceof AdminApiClientError
+            ? error.message
+            : 'بارگذاری تنظیمات کسب‌وکار ناموفق بود.',
+        );
+      }
+    }
+
+    void loadSettings();
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  if (errorMessage) {
+    return (
+      <div
+        role="alert"
+        className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+      >
+        {errorMessage}
+      </div>
+    );
+  }
+
+  if (!settings) {
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+        در حال بارگذاری تنظیمات کسب‌وکار...
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-5">

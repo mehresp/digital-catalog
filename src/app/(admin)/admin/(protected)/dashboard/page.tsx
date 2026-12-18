@@ -1,32 +1,94 @@
+'use client';
 /* eslint-disable @next/next/no-img-element */
+
 import Link from 'next/link';
-import { getServices } from '@/infrastructure/config/container';
-import { requireAdminPageSession } from '@/modules/authentication/presentation/session-cookie';
-import { PRODUCT_DISPLAY_LAYOUTS, normalizeProductLayout } from '@/modules/catalog';
-import { buildCanonicalCatalogUrl } from '@/modules/qr-code';
+import { useRouter } from 'next/navigation';
+import { useEffect, useState } from 'react';
+import {
+  PRODUCT_DISPLAY_LAYOUTS,
+  normalizeProductLayout,
+  type ProductDisplayLayout,
+} from '@/modules/catalog';
 import { themeMetadataList } from '@/modules/themes/metadata';
+import { AdminApiClientError, adminFetch } from '@/shared/http/admin-client';
 
-export const dynamic = 'force-dynamic';
+interface AdminDashboardDto {
+  business: {
+    name: string;
+    slug: string;
+    catalogUrl: string;
+  } | null;
+  stats: {
+    total: number;
+    active: number;
+    outOfStock: number;
+  };
+  themeId: string;
+  productLayout: ProductDisplayLayout;
+}
 
-export default async function AdminDashboardPage() {
-  const auth = await requireAdminPageSession();
-  const { env, repos, productService } = getServices();
-  const [business, stats] = await Promise.all([
-    repos.businesses.findById(auth.user.businessId),
-    productService.getStats(auth.user.businessId),
-  ]);
+export default function AdminDashboardPage() {
+  const router = useRouter();
+  const [data, setData] = useState<AdminDashboardDto | null>(null);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
-  const totalCount = stats.total;
-  const activeCount = stats.active;
-  const outOfStockCount = stats.outOfStock;
-  const currentThemeId = business?.settings?.themeId ?? 'corporate';
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadDashboard() {
+      try {
+        const res = await adminFetch<AdminDashboardDto>('/api/admin/dashboard');
+        if (!cancelled) {
+          setData(res.data);
+        }
+      } catch (error) {
+        if (cancelled) return;
+        if (error instanceof AdminApiClientError && error.status === 401) {
+          router.replace('/admin/login');
+          return;
+        }
+        setErrorMessage(
+          error instanceof AdminApiClientError ? error.message : 'خطا در بارگذاری داشبورد مدیریت.',
+        );
+      }
+    }
+
+    void loadDashboard();
+    return () => {
+      cancelled = true;
+    };
+  }, [router]);
+
+  if (errorMessage) {
+    return (
+      <div
+        role="alert"
+        className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+      >
+        {errorMessage}
+      </div>
+    );
+  }
+
+  if (!data) {
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+        در حال بارگذاری اطلاعات داشبورد...
+      </div>
+    );
+  }
+
+  const totalCount = data.stats.total;
+  const activeCount = data.stats.active;
+  const outOfStockCount = data.stats.outOfStock;
+  const currentThemeId = data.themeId ?? 'corporate';
   const currentThemeName =
     themeMetadataList.find((t) => t.id === currentThemeId)?.name ?? currentThemeId;
-  const currentLayoutId = normalizeProductLayout(business?.settings?.productLayout);
+  const currentLayoutId = normalizeProductLayout(data.productLayout);
   const currentLayoutName =
     PRODUCT_DISPLAY_LAYOUTS.find((l) => l.id === currentLayoutId)?.name ?? currentLayoutId;
 
-  const catalogUrl = business ? buildCanonicalCatalogUrl(env.APP_URL, business.slug) : '';
+  const business = data.business;
 
   return (
     <div className="space-y-6">
@@ -91,7 +153,7 @@ export default async function AdminDashboardPage() {
                 dir="ltr"
                 className="mt-1 block break-all font-mono text-sm font-medium text-slate-900 hover:underline"
               >
-                {catalogUrl}
+                {business.catalogUrl}
               </a>
             </div>
             <div className="flex flex-wrap gap-2.5 pt-1">

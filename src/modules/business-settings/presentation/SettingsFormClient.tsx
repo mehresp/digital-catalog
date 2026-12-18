@@ -26,6 +26,7 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
   const [productLayout, setProductLayout] = useState<ProductDisplayLayout>(
     initialSettings.productLayout,
   );
+  const [catalogUrl, setCatalogUrl] = useState(initialSettings.business.catalogUrl);
 
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -63,7 +64,7 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
 
   async function handleCopyUrl() {
     try {
-      await navigator.clipboard.writeText(initialSettings.business.catalogUrl);
+      await navigator.clipboard.writeText(catalogUrl);
       setCopied(true);
       setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -92,9 +93,11 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
       });
       setLogoMediaId(res.data.business.logo?.id ?? null);
       setLogoUrl(res.data.business.logo?.url ?? null);
+      setCatalogUrl(res.data.business.catalogUrl);
       setThemeId(res.data.themeId);
       setProductLayout(res.data.productLayout);
       setFeedback({ type: 'success', text: 'تنظیمات کسب‌وکار، قالب و چیدمان کاتالوگ ذخیره شد.' });
+      window.dispatchEvent(new Event('dc:admin-refresh'));
       router.refresh();
     } catch (error) {
       setFeedback({
@@ -381,7 +384,7 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
           <p className="text-sm text-slate-600">
             نشانی مقصد:{' '}
             <span dir="ltr" className="font-mono text-xs text-slate-800">
-              {initialSettings.business.catalogUrl}
+              {catalogUrl}
             </span>
           </p>
           <div className="flex flex-wrap gap-2.5 pt-2">

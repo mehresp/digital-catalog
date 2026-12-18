@@ -40,6 +40,7 @@ export function AdminShell({
   children: ReactNode;
 }) {
   const pathname = usePathname();
+  const cleanPathname = pathname.replace(/\/+$/, '') || '/';
   const router = useRouter();
   const [loggingOut, setLoggingOut] = useState(false);
 
@@ -67,7 +68,8 @@ export function AdminShell({
               </Link>
               <nav className="flex flex-wrap items-center gap-1">
                 {NAV_ITEMS.map((item) => {
-                  const isActive = pathname === item.href || pathname.startsWith(`${item.href}/`);
+                  const isActive =
+                    cleanPathname === item.href || cleanPathname.startsWith(`${item.href}/`);
                   return (
                     <Link
                       key={item.href}
@@ -87,14 +89,14 @@ export function AdminShell({
 
             <div className="flex items-center gap-2.5 text-xs sm:text-sm">
               {catalogSlug ? (
-                <Link
+                <a
                   href={`/c/${catalogSlug}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 transition hover:bg-slate-50"
                 >
                   مشاهده کاتالوگ عمومی
-                </Link>
+                </a>
               ) : null}
               <span className="hidden text-slate-500 sm:inline" dir="ltr">
                 @{username}

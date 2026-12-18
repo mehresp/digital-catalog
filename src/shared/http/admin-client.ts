@@ -55,6 +55,7 @@ export async function adminFetch<T>(
     headers,
     body: fetchBody,
     credentials: 'same-origin',
+    cache: 'no-store',
   });
 
   if (response.status === 204) {

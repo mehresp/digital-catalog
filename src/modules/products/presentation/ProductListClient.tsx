@@ -3,7 +3,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAdminAuth } from '@/modules/authentication/presentation/AdminShell';
 import type { AdminProductDto } from '@/modules/products';
 import { AdminApiClientError, adminFetch } from '@/shared/http/admin-client';
@@ -30,6 +30,10 @@ export function ProductListClient({ initialProducts }: { initialProducts: AdminP
   const [feedback, setFeedback] = useState<{ type: 'error' | 'success'; text: string } | null>(
     null,
   );
+
+  useEffect(() => {
+    setProducts(initialProducts);
+  }, [initialProducts]);
 
   async function toggleActive(product: AdminProductDto) {
     setBusyId(product.id);
@@ -218,12 +222,12 @@ export function ProductListClient({ initialProducts }: { initialProducts: AdminP
                   >
                     {product.isActive ? 'غیرفعال‌کردن' : 'فعال‌کردن'}
                   </button>
-                  <Link
+                  <a
                     href={`/admin/products/${product.id}/edit`}
                     className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-800 hover:bg-slate-50"
                   >
                     ویرایش
-                  </Link>
+                  </a>
                   <button
                     type="button"
                     onClick={() => handleDelete(product)}

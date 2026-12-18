@@ -1,11 +1,6 @@
-import { requireAdminPageSession } from '@/modules/authentication/presentation/session-cookie';
 import { ProductFormClient } from '@/modules/products/presentation/ProductFormClient';
 
-export const dynamic = 'force-dynamic';
-
-export default async function NewProductPage() {
-  await requireAdminPageSession();
-
+export default function NewProductPage() {
   return (
     <div className="space-y-5">
       <div>

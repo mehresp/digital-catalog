@@ -1,4 +1,3 @@
-import { logger } from '@/infrastructure/logging/logger';
 import { DEFAULT_THEME_ID } from './metadata';
 import { corporateTheme } from './templates/corporate';
 import { creativeTheme } from './templates/creative';
@@ -17,7 +16,7 @@ export function getTheme(id: string): CatalogThemeDefinition {
     return match;
   }
 
-  logger.warn('Unknown themeId requested; falling back to default theme', {
+  console.warn('Unknown themeId requested; falling back to default theme', {
     requestedThemeId: id,
     fallbackThemeId: DEFAULT_THEME_ID,
   });

@@ -6,29 +6,29 @@ import path from 'path';
 import { PrismaClient } from '@prisma/client';
 import sharp from 'sharp';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { GET as getSessionRoute } from '@/app/api/admin/auth/session/route';
-import { POST as loginRoute } from '@/app/api/admin/auth/login/route';
-import { POST as logoutRoute } from '@/app/api/admin/auth/logout/route';
-import { DELETE as deleteMediaRoute } from '@/app/api/admin/media/[id]/route';
-import { POST as uploadMediaRoute } from '@/app/api/admin/media/route';
+import { GET as getSessionRoute } from '@/legacy-next-routes/api/admin/auth/session/route';
+import { POST as loginRoute } from '@/legacy-next-routes/api/admin/auth/login/route';
+import { POST as logoutRoute } from '@/legacy-next-routes/api/admin/auth/logout/route';
+import { DELETE as deleteMediaRoute } from '@/legacy-next-routes/api/admin/media/[id]/route';
+import { POST as uploadMediaRoute } from '@/legacy-next-routes/api/admin/media/route';
 import {
   DELETE as deleteProductRoute,
   GET as getProductRoute,
   PATCH as patchProductRoute,
-} from '@/app/api/admin/products/[id]/route';
-import { PATCH as reorderProductsRoute } from '@/app/api/admin/products/reorder/route';
+} from '@/legacy-next-routes/api/admin/products/[id]/route';
+import { PATCH as reorderProductsRoute } from '@/legacy-next-routes/api/admin/products/reorder/route';
 import {
   GET as listProductsRoute,
   POST as createProductRoute,
-} from '@/app/api/admin/products/route';
-import { GET as getQrCodeRoute } from '@/app/api/admin/qr-code/route';
+} from '@/legacy-next-routes/api/admin/products/route';
+import { GET as getQrCodeRoute } from '@/legacy-next-routes/api/admin/qr-code/route';
 import {
   GET as getSettingsRoute,
   PATCH as patchSettingsRoute,
-} from '@/app/api/admin/settings/route';
-import { GET as getHealthRoute } from '@/app/api/health/route';
-import { GET as getPublicCatalogRoute } from '@/app/api/public/catalog/[slug]/route';
-import { GET as serveMediaRoute } from '@/app/media/[filename]/route';
+} from '@/legacy-next-routes/api/admin/settings/route';
+import { GET as getHealthRoute } from '@/legacy-next-routes/api/health/route';
+import { GET as getPublicCatalogRoute } from '@/legacy-next-routes/api/public/catalog/[slug]/route';
+import { GET as serveMediaRoute } from '@/legacy-next-routes/media/[filename]/route';
 import { createRepositories } from '@/infrastructure/database/repositories';
 import { resetEnvCacheForTest } from '@/shared/config/env';
 import { hmacSha256Hex } from '@/shared/security/hmac';
