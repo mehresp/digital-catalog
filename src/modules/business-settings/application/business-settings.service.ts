@@ -1,4 +1,11 @@
 import { logger } from '@/infrastructure/logging/logger';
+import {
+  PRODUCT_DISPLAY_LAYOUTS,
+  isValidProductLayout,
+  normalizeProductLayout,
+  type ProductDisplayLayout,
+  type ProductDisplayLayoutMeta,
+} from '@/modules/catalog';
 import type { MediaRepository, MediaService, MediaStorage } from '@/modules/media';
 import {
   DEFAULT_THEME_ID,
@@ -24,7 +31,9 @@ export interface BusinessSettingsDto {
     } | null;
   };
   themeId: string;
+  productLayout: ProductDisplayLayout;
   availableThemes: CatalogThemeMeta[];
+  availableProductLayouts: ProductDisplayLayoutMeta[];
 }
 
 export interface UpdateSettingsCommand {
@@ -34,6 +43,7 @@ export interface UpdateSettingsCommand {
   website?: string | null;
   logoMediaId?: string | null;
   themeId?: string;
+  productLayout?: ProductDisplayLayout;
 }
 
 export class BusinessSettingsService {
@@ -75,7 +85,9 @@ export class BusinessSettingsService {
           : null,
       },
       themeId: business.settings?.themeId ?? DEFAULT_THEME_ID,
+      productLayout: normalizeProductLayout(business.settings?.productLayout),
       availableThemes: [...themeMetadataList],
+      availableProductLayouts: [...PRODUCT_DISPLAY_LAYOUTS],
     };
   }
 
@@ -119,6 +131,12 @@ export class BusinessSettingsService {
       ]);
     }
 
+    if (input.productLayout !== undefined && !isValidProductLayout(input.productLayout)) {
+      throw new ValidationError('چیدمان انتخاب‌شده برای کارت محصولات معتبر نیست.', [
+        { field: 'productLayout', message: 'شناسه چیدمان معتبر نیست.' },
+      ]);
+    }
+
     const hasBusinessUpdates =
       nextName !== undefined ||
       nextPhone !== undefined ||
@@ -136,8 +154,11 @@ export class BusinessSettingsService {
       });
     }
 
-    if (input.themeId !== undefined) {
-      await this.businessRepo.updateTheme(businessId, input.themeId);
+    if (input.themeId !== undefined || input.productLayout !== undefined) {
+      await this.businessRepo.updateSettings(businessId, {
+        ...(input.themeId !== undefined ? { themeId: input.themeId } : {}),
+        ...(input.productLayout !== undefined ? { productLayout: input.productLayout } : {}),
+      });
     }
 
     if (
@@ -151,6 +172,7 @@ export class BusinessSettingsService {
     logger.info('Business settings updated', {
       businessId,
       themeId: input.themeId,
+      productLayout: input.productLayout,
     });
 
     return this.getSettings(businessId);

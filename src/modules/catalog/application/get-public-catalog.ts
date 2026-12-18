@@ -2,7 +2,11 @@ import type { BusinessRepository } from '@/modules/business-settings';
 import type { MediaRepository, MediaStorage } from '@/modules/media';
 import type { ProductRepository } from '@/modules/products';
 import { DEFAULT_THEME_ID } from '@/modules/themes/metadata';
-import type { PublicCatalogViewModel, PublicProductViewModel } from '../domain/catalog';
+import {
+  normalizeProductLayout,
+  type PublicCatalogViewModel,
+  type PublicProductViewModel,
+} from '../domain/catalog';
 
 export class GetPublicCatalogUseCase {
   constructor(
@@ -84,6 +88,7 @@ export class GetPublicCatalogUseCase {
         website: business.website,
       },
       themeId: business.settings?.themeId ?? DEFAULT_THEME_ID,
+      productLayout: normalizeProductLayout(business.settings?.productLayout),
       products,
     };
   }

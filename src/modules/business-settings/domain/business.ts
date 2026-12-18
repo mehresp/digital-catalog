@@ -19,6 +19,7 @@ export interface BusinessSettingsRecord {
   id: string;
   businessId: string;
   themeId: string;
+  productLayout: string;
   updatedAt: Date;
 }
 
@@ -30,10 +31,16 @@ export interface CreateBusinessWithSettingsInput {
   name: string;
   slug: string;
   themeId?: string;
+  productLayout?: string;
   isActive?: boolean;
   phone?: string | null;
   address?: string | null;
   website?: string | null;
+}
+
+export interface UpdateBusinessSettingsInput {
+  themeId?: string;
+  productLayout?: string;
 }
 
 export interface UpdateBusinessInput {

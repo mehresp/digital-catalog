@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { useAdminAuth } from '@/modules/authentication/presentation/AdminShell';
 import type { BusinessSettingsDto } from '@/modules/business-settings';
+import type { ProductDisplayLayout } from '@/modules/catalog';
 import type { UploadedMediaDto } from '@/modules/media';
 import { themeRegistry } from '@/modules/themes';
 import { AdminApiClientError, adminFetch } from '@/shared/http/admin-client';
@@ -22,6 +23,9 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
   );
   const [logoUrl, setLogoUrl] = useState<string | null>(initialSettings.business.logo?.url ?? null);
   const [themeId, setThemeId] = useState(initialSettings.themeId);
+  const [productLayout, setProductLayout] = useState<ProductDisplayLayout>(
+    initialSettings.productLayout,
+  );
 
   const [uploadingLogo, setUploadingLogo] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -83,12 +87,14 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
           website: website.trim() ? website.trim() : null,
           logoMediaId,
           themeId,
+          productLayout,
         },
       });
       setLogoMediaId(res.data.business.logo?.id ?? null);
       setLogoUrl(res.data.business.logo?.url ?? null);
       setThemeId(res.data.themeId);
-      setFeedback({ type: 'success', text: 'تنظیمات کسب‌وکار و قالب کاتالوگ ذخیره شد.' });
+      setProductLayout(res.data.productLayout);
+      setFeedback({ type: 'success', text: 'تنظیمات کسب‌وکار، قالب و چیدمان کاتالوگ ذخیره شد.' });
       router.refresh();
     } catch (error) {
       setFeedback({
@@ -273,6 +279,83 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-slate-600">
                       {themeMeta.description}
+                    </p>
+                  </div>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="space-y-3 border-t border-slate-200 pt-5">
+          <h2 className="text-base font-bold text-slate-900">
+            چیدمان کارت محصولات (Product Display Layout)
+          </h2>
+          <p className="text-xs text-slate-600">
+            نحوه نمایش کارت محصولات در کاتالوگ عمومی را بدون تغییر در اطلاعات محصولات انتخاب کنید.
+          </p>
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {initialSettings.availableProductLayouts.map((layoutMeta) => {
+              const selected = productLayout === layoutMeta.id;
+              return (
+                <button
+                  key={layoutMeta.id}
+                  type="button"
+                  onClick={() => setProductLayout(layoutMeta.id)}
+                  className={`flex flex-col gap-3 rounded-xl border p-4 text-right transition ${
+                    selected
+                      ? 'border-slate-900 bg-slate-50 ring-2 ring-slate-900/15'
+                      : 'border-slate-200 bg-white hover:border-slate-300'
+                  }`}
+                >
+                  {layoutMeta.id === 'grid' ? (
+                    <div className="grid grid-cols-2 gap-2 rounded-lg border border-slate-200 bg-slate-100 p-2.5">
+                      <div className="rounded border border-slate-200 bg-white p-2">
+                        <div className="mb-1.5 h-8 rounded bg-slate-200" />
+                        <div className="h-2 w-3/4 rounded bg-slate-700" />
+                        <div className="mt-1 h-2 w-1/2 rounded bg-slate-400" />
+                      </div>
+                      <div className="rounded border border-slate-200 bg-white p-2">
+                        <div className="mb-1.5 h-8 rounded bg-slate-200" />
+                        <div className="h-2 w-3/4 rounded bg-slate-700" />
+                        <div className="mt-1 h-2 w-1/2 rounded bg-slate-400" />
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-100 p-2.5">
+                      <div className="flex items-center gap-2.5 rounded border border-slate-200 bg-white p-2">
+                        <div className="h-10 w-10 shrink-0 rounded bg-slate-200" />
+                        <div className="flex-1 space-y-1.5">
+                          <div className="h-2 w-2/3 rounded bg-slate-700" />
+                          <div className="h-1.5 w-full rounded bg-slate-300" />
+                          <div className="h-2 w-1/3 rounded bg-slate-500" />
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2.5 rounded border border-slate-200 bg-white p-2">
+                        <div className="h-10 w-10 shrink-0 rounded bg-slate-200" />
+                        <div className="flex-1 space-y-1.5">
+                          <div className="h-2 w-2/3 rounded bg-slate-700" />
+                          <div className="h-1.5 w-full rounded bg-slate-300" />
+                          <div className="h-2 w-1/3 rounded bg-slate-500" />
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  <div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-slate-900">{layoutMeta.name}</span>
+                      {selected ? (
+                        <span className="shrink-0 rounded bg-slate-900 px-2 py-0.5 text-[11px] font-medium text-white">
+                          انتخاب‌شده
+                        </span>
+                      ) : null}
+                    </div>
+                    <p className="mt-0.5 font-mono text-[11px] text-slate-500" dir="ltr">
+                      {layoutMeta.englishLabel}
+                    </p>
+                    <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                      {layoutMeta.description}
                     </p>
                   </div>
                 </button>

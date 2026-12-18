@@ -335,7 +335,21 @@ describe('MVP full HTTP route handler flow (live MySQL + Sharp + local media)', 
     );
     expect(reorderRes.status).toBe(200);
 
-    // Update settings theme + phone
+    // Update settings theme + productLayout + phone (and reject invalid productLayout -> 422)
+    const invalidLayoutRes = await patchSettingsRoute(
+      new Request(`${APP_URL}/api/admin/settings`, {
+        method: 'PATCH',
+        headers: {
+          'Content-Type': 'application/json',
+          cookie: cookieHeader,
+          origin: APP_URL,
+          'x-csrf-token': csrfToken,
+        },
+        body: JSON.stringify({ productLayout: 'masonry' }),
+      }),
+    );
+    expect(invalidLayoutRes.status).toBe(422);
+
     const patchSettingsRes = await patchSettingsRoute(
       new Request(`${APP_URL}/api/admin/settings`, {
         method: 'PATCH',
@@ -347,6 +361,7 @@ describe('MVP full HTTP route handler flow (live MySQL + Sharp + local media)', 
         },
         body: JSON.stringify({
           themeId: 'friendly',
+          productLayout: 'list',
           phone: '02188776655',
           website: 'https://example.com',
         }),
@@ -358,6 +373,11 @@ describe('MVP full HTTP route handler flow (live MySQL + Sharp + local media)', 
       new Request(`${APP_URL}/api/admin/settings`, { headers: { cookie: cookieHeader } }),
     );
     expect(getSettingsRes.status).toBe(200);
+    const getSettingsJson = (await getSettingsRes.json()) as {
+      data: { productLayout: string; availableProductLayouts: Array<{ id: string }> };
+    };
+    expect(getSettingsJson.data.productLayout).toBe('list');
+    expect(getSettingsJson.data.availableProductLayouts.map((l) => l.id)).toEqual(['grid', 'list']);
 
     const publicCatalogRes = await getPublicCatalogRoute(
       new Request(`${APP_URL}/api/public/catalog/${testBusinessSlug}`),
@@ -367,10 +387,12 @@ describe('MVP full HTTP route handler flow (live MySQL + Sharp + local media)', 
     const catalogJson = (await publicCatalogRes.json()) as {
       data: {
         themeId: string;
+        productLayout: string;
         products: Array<Record<string, unknown>>;
       };
     };
     expect(catalogJson.data.themeId).toBe('friendly');
+    expect(catalogJson.data.productLayout).toBe('list');
     expect(catalogJson.data.products).toHaveLength(2);
     expect(catalogJson.data.products[0]?.id).toBe(pFixed.data.id);
     expect(catalogJson.data.products[0]).not.toHaveProperty('isActive');

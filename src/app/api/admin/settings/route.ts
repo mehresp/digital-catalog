@@ -10,6 +10,7 @@ const updateSettingsSchema = z.object({
   website: z.string().max(500).nullable().optional(),
   logoMediaId: z.string().trim().min(1).nullable().optional(),
   themeId: z.string().trim().min(1).max(64).optional(),
+  productLayout: z.enum(['grid', 'list']).optional(),
 });
 
 export async function GET(request: Request) {

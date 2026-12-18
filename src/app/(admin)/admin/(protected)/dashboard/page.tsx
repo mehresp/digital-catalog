@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { getServices } from '@/infrastructure/config/container';
 import { requireAdminPageSession } from '@/modules/authentication/presentation/session-cookie';
+import { PRODUCT_DISPLAY_LAYOUTS, normalizeProductLayout } from '@/modules/catalog';
 import { buildCanonicalCatalogUrl } from '@/modules/qr-code';
 import { themeMetadataList } from '@/modules/themes/metadata';
 
@@ -21,6 +22,9 @@ export default async function AdminDashboardPage() {
   const currentThemeId = business?.settings?.themeId ?? 'corporate';
   const currentThemeName =
     themeMetadataList.find((t) => t.id === currentThemeId)?.name ?? currentThemeId;
+  const currentLayoutId = normalizeProductLayout(business?.settings?.productLayout);
+  const currentLayoutName =
+    PRODUCT_DISPLAY_LAYOUTS.find((l) => l.id === currentLayoutId)?.name ?? currentLayoutId;
 
   const catalogUrl = business ? buildCanonicalCatalogUrl(env.APP_URL, business.slug) : '';
 
@@ -64,8 +68,9 @@ export default async function AdminDashboardPage() {
           <p className="mt-2 text-2xl font-bold text-rose-700">{outOfStockCount}</p>
         </div>
         <div className="rounded-xl border border-slate-200 bg-white p-5">
-          <p className="text-xs font-medium text-slate-500">قالب فعال</p>
+          <p className="text-xs font-medium text-slate-500">قالب و چیدمان فعال</p>
           <p className="mt-2 text-base font-bold text-slate-900">{currentThemeName}</p>
+          <p className="mt-1 text-xs text-slate-600">{currentLayoutName}</p>
         </div>
       </div>
 

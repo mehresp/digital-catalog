@@ -44,6 +44,7 @@ describe('Prisma repositories integration (MySQL)', () => {
 
     expect(biz.isActive).toBe(true);
     expect(biz.settings?.themeId).toBe('corporate');
+    expect(biz.settings?.productLayout).toBe('grid');
 
     const active = await repos.businesses.findActiveBySlug(slug);
     expect(active?.id).toBe(biz.id);
@@ -57,6 +58,11 @@ describe('Prisma repositories integration (MySQL)', () => {
 
     const updatedSettings = await repos.businesses.updateTheme(biz.id, 'friendly');
     expect(updatedSettings.themeId).toBe('friendly');
+    expect(updatedSettings.productLayout).toBe('grid');
+
+    const updatedLayout = await repos.businesses.updateSettings(biz.id, { productLayout: 'list' });
+    expect(updatedLayout.themeId).toBe('friendly');
+    expect(updatedLayout.productLayout).toBe('list');
   });
 
   it('enforces media ownership, reference cleanup (products + logo), catalog ordering, and atomic reorder', async () => {

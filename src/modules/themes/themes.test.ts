@@ -1,6 +1,13 @@
 import fs from 'fs';
 import path from 'path';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
+import {
+  isValidProductLayout,
+  normalizeProductLayout,
+  type PublicCatalogViewModel,
+} from '@/modules/catalog';
 import { DEFAULT_THEME_ID, getTheme, isValidThemeId, themeRegistry } from './index';
 
 function collectTsFiles(dir: string): string[] {
@@ -30,6 +37,67 @@ describe('Theme Registry and architectural boundaries', () => {
 
     expect(getTheme('friendly').id).toBe('friendly');
     expect(getTheme('unknown-theme').id).toBe(DEFAULT_THEME_ID);
+
+    expect(isValidProductLayout('grid')).toBe(true);
+    expect(isValidProductLayout('list')).toBe(true);
+    expect(isValidProductLayout('masonry')).toBe(false);
+    expect(normalizeProductLayout('list')).toBe('list');
+    expect(normalizeProductLayout('invalid')).toBe('grid');
+    expect(normalizeProductLayout(null)).toBe('grid');
+  });
+
+  it('renders all three themes cleanly in both vertical grid and horizontal list layouts', () => {
+    const baseCatalog: Omit<PublicCatalogViewModel, 'productLayout'> = {
+      business: {
+        name: 'کسب‌وکار آزمایشی',
+        slug: 'test-biz',
+        logoUrl: null,
+        phone: '02100000000',
+        address: 'تهران',
+        website: 'https://example.com',
+      },
+      themeId: 'corporate',
+      products: [
+        {
+          id: 'prod_1',
+          name: 'محصول نمونه',
+          description: 'توضیح محصول نمونه',
+          image: { url: '/media/sample.webp', width: 800, height: 600 },
+          price: { type: 'FIXED', amount: '250000', currencyLabel: 'تومان', text: null },
+          stockStatus: 'AVAILABLE',
+        },
+        {
+          id: 'prod_2',
+          name: 'محصول سفارشی',
+          description: null,
+          image: { url: '/media/sample2.webp', width: 800, height: 800 },
+          price: { type: 'CUSTOM', amount: null, currencyLabel: null, text: 'تماس بگیرید' },
+          stockStatus: 'COMING_SOON',
+        },
+      ],
+    };
+
+    for (const theme of themeRegistry) {
+      const gridHtml = renderToStaticMarkup(
+        React.createElement(theme.Component, {
+          catalog: { ...baseCatalog, productLayout: 'grid' },
+        }),
+      );
+      expect(gridHtml).toContain('محصول نمونه');
+      expect(gridHtml).toContain('تماس بگیرید');
+
+      const listHtml = renderToStaticMarkup(
+        React.createElement(theme.Component, {
+          catalog: { ...baseCatalog, productLayout: 'list' },
+        }),
+      );
+      expect(listHtml).toContain('flex-row');
+      expect(listHtml).toContain('محصول نمونه');
+      expect(listHtml).toContain('تماس بگیرید');
+
+      const previewHtml = renderToStaticMarkup(React.createElement(theme.Preview));
+      expect(previewHtml.length).toBeGreaterThan(0);
+    }
   });
 
   it('ensures themes module never imports database, products, or authentication modules', () => {

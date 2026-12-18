@@ -82,6 +82,7 @@
 | id | String | PK | شناسه |
 | businessId | String | Unique, FK | یک تنظیمات برای هر کسب‌وکار |
 | themeId | String | default `corporate` | شناسه Theme از Registry |
+| productLayout | String | default `grid` | چیدمان نمایش کارت محصولات (`grid` / `list`) |
 | updatedAt | DateTime | الزامی | زمان ویرایش |
 
 Theme ID باید در زمان ذخیره با Registry تطبیق داده شود. دیتابیس عمداً به فهرست Themeها وابستگی Enum ندارد.

@@ -41,10 +41,11 @@ model Business {
 }
 
 model BusinessSettings {
-  id         String   @id @default(cuid())
-  businessId String   @unique
-  themeId    String   @default("corporate") @db.VarChar(64)
-  updatedAt  DateTime @updatedAt
+  id            String   @id @default(cuid())
+  businessId    String   @unique
+  themeId       String   @default("corporate") @db.VarChar(64)
+  productLayout String   @default("grid") @db.VarChar(32)
+  updatedAt     DateTime @updatedAt
 
   business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
 

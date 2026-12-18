@@ -4,6 +4,7 @@ import type {
   BusinessWithSettings,
   CreateBusinessWithSettingsInput,
   UpdateBusinessInput,
+  UpdateBusinessSettingsInput,
 } from './business';
 
 export interface BusinessRepository {
@@ -14,4 +15,8 @@ export interface BusinessRepository {
   createWithSettings(input: CreateBusinessWithSettingsInput): Promise<BusinessWithSettings>;
   update(businessId: string, input: UpdateBusinessInput): Promise<BusinessRecord>;
   updateTheme(businessId: string, themeId: string): Promise<BusinessSettingsRecord>;
+  updateSettings(
+    businessId: string,
+    input: UpdateBusinessSettingsInput,
+  ): Promise<BusinessSettingsRecord>;
 }

@@ -9,7 +9,7 @@ const STOCK_TAG_STYLES = {
 } as const;
 
 export function CreativeCatalogView({ catalog }: CatalogThemeProps) {
-  const { business, products } = catalog;
+  const { business, products, productLayout } = catalog;
   const hasContactInfo = Boolean(business.phone || business.address || business.website);
 
   return (
@@ -68,6 +68,58 @@ export function CreativeCatalogView({ catalog }: CatalogThemeProps) {
             <p className="text-base font-medium text-indigo-100">
               هنوز محصول فعالی در این کاتالوگ ثبت نشده است.
             </p>
+          </div>
+        ) : productLayout === 'list' ? (
+          <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2 lg:gap-4">
+            {products.map((product) => (
+              <article
+                key={product.id}
+                className="group flex flex-row overflow-hidden rounded-2xl border border-indigo-800/80 bg-indigo-900/55 shadow-md transition hover:border-violet-400/60"
+              >
+                <div className="h-28 w-28 shrink-0 bg-white p-2.5 sm:h-32 sm:w-32 sm:p-3">
+                  <img
+                    src={product.image.url}
+                    alt={product.name}
+                    loading="lazy"
+                    className="h-full w-full object-contain transition duration-300 group-hover:scale-[1.03]"
+                  />
+                </div>
+
+                <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 p-3.5 sm:p-4">
+                  <div>
+                    <div className="flex items-start justify-between gap-2">
+                      <h2 className="truncate text-sm font-bold text-white sm:text-base">
+                        {product.name}
+                      </h2>
+                      <span
+                        className={`shrink-0 rounded-lg px-2 py-0.5 text-[11px] font-semibold sm:text-xs ${STOCK_TAG_STYLES[product.stockStatus]}`}
+                      >
+                        {STOCK_STATUS_LABELS[product.stockStatus]}
+                      </span>
+                    </div>
+
+                    {product.description ? (
+                      <p className="mt-1 line-clamp-2 whitespace-pre-line text-xs leading-relaxed text-indigo-200 sm:text-sm">
+                        {product.description}
+                      </p>
+                    ) : null}
+                  </div>
+
+                  <div className="flex items-center justify-between border-t border-indigo-800/80 pt-2">
+                    <span className="text-[11px] text-indigo-300 sm:text-xs">قیمت</span>
+                    <p
+                      className={
+                        product.price.type === 'FIXED'
+                          ? 'text-sm font-bold text-rose-300 sm:text-base'
+                          : 'text-xs font-semibold text-violet-200 sm:text-sm'
+                      }
+                    >
+                      {formatPublicPriceText(product.price)}
+                    </p>
+                  </div>
+                </div>
+              </article>
+            ))}
           </div>
         ) : (
           <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">

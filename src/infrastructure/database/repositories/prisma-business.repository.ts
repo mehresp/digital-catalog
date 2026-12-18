@@ -6,6 +6,7 @@ import type {
   BusinessWithSettings,
   CreateBusinessWithSettingsInput,
   UpdateBusinessInput,
+  UpdateBusinessSettingsInput,
 } from '@/modules/business-settings';
 import { NotFoundError } from '@/shared/errors/domain-error';
 
@@ -53,6 +54,7 @@ export class PrismaBusinessRepository implements BusinessRepository {
         settings: {
           create: {
             themeId: input.themeId ?? 'corporate',
+            productLayout: input.productLayout ?? 'grid',
           },
         },
       },
@@ -94,10 +96,24 @@ export class PrismaBusinessRepository implements BusinessRepository {
   }
 
   async updateTheme(businessId: string, themeId: string): Promise<BusinessSettingsRecord> {
+    return this.updateSettings(businessId, { themeId });
+  }
+
+  async updateSettings(
+    businessId: string,
+    input: UpdateBusinessSettingsInput,
+  ): Promise<BusinessSettingsRecord> {
     return this.prisma.businessSettings.upsert({
       where: { businessId },
-      update: { themeId },
-      create: { businessId, themeId },
+      update: {
+        ...(input.themeId !== undefined ? { themeId: input.themeId } : {}),
+        ...(input.productLayout !== undefined ? { productLayout: input.productLayout } : {}),
+      },
+      create: {
+        businessId,
+        themeId: input.themeId ?? 'corporate',
+        productLayout: input.productLayout ?? 'grid',
+      },
     });
   }
 }

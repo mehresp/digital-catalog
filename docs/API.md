@@ -112,6 +112,7 @@
       "website": "https://example.com"
     },
     "themeId": "corporate",
+    "productLayout": "grid",
     "products": []
   }
 }
@@ -333,11 +334,26 @@
       }
     },
     "themeId": "corporate",
+    "productLayout": "grid",
     "availableThemes": [
       {
         "id": "corporate",
         "name": "رسمی",
         "description": "مناسب برای برندهای رسمی و سازمانی"
+      }
+    ],
+    "availableProductLayouts": [
+      {
+        "id": "grid",
+        "name": "نمایش شبکه‌ای (کارت‌های عمودی)",
+        "englishLabel": "Grid View (Vertical Cards)",
+        "description": "تصویر در بالای کارت، توضیحات در وسط و قیمت در پایین کارت"
+      },
+      {
+        "id": "list",
+        "name": "نمایش لیستی (کارت‌های افقی)",
+        "englishLabel": "List View (Horizontal Cards)",
+        "description": "تصویر در سمت راست و اطلاعات و قیمت محصول در سمت چپ با ارتفاع جمع‌وجور"
       }
     ]
   }
@@ -355,12 +371,14 @@
   "address": "نشانی",
   "website": "https://example.com",
   "logoMediaId": "media_logo",
-  "themeId": "friendly"
+  "themeId": "friendly",
+  "productLayout": "list"
 }
 ```
 
 قواعد:
 - `themeId` باید در Theme Registry وجود داشته باشد.
+- `productLayout` باید یکی از دو مقدار `grid` (پیش‌فرض) یا `list` باشد.
 - `slug` از endpoint عادی تنظیمات قابل تغییر نیست (فقط‌خواندنی).
 - در صورت ارسال `logoMediaId` غیرتهی، باید به Media متعلق به Business جاری اشاره کند (کنترل IDOR)؛ ارسال `logoMediaId: null` لوگو را حذف می‌کند و در صورت نبود ارجاع دیگر، پاک‌سازی best-effort رسانه قبلی انجام می‌شود.
 - URL وب‌سایت فقط با پروتکل `http://` یا `https://` مجاز است (یا `null` برای پاک‌کردن مقدار).
