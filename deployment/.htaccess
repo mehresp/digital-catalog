@@ -1,0 +1,47 @@
+Options -Indexes -MultiViews
+DirectoryIndex index.html index.php
+ErrorDocument 404 /404.html
+
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    Header unset X-Powered-By
+    Header unset X-Content-Type-Options
+    Header always set X-Content-Type-Options "nosniff"
+    Header unset Referrer-Policy
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header unset X-Frame-Options
+    Header always set X-Frame-Options "DENY"
+    Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
+    Header always set Content-Security-Policy "default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'unsafe-eval'; font-src 'self' data:; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'"
+</IfModule>
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # 1. Block hidden dotfiles (.env, .git, .htaccess, ...) while preserving AutoSSL /.well-known/
+    RewriteCond %{REQUEST_URI} !(^|/)\.well-known(/|$)
+    RewriteRule (^|/)\. - [F,L]
+
+    # 2. Block direct download of SQL scripts, docs, templates, lock files, or logs
+    RewriteRule \.(sql|md|example|lock|log|ini|yml|yaml|json\.bak)$ - [F,L]
+
+    # 3. Block direct access to database/ and internal backend/ directories
+    RewriteRule ^database(/.*)?$ - [F,L]
+    RewriteRule ^backend/(?!public/(index|setup)\.php$).* - [F,L]
+
+    # 4. Secure one-time installer entry point
+    RewriteRule ^setup\.php$ backend/public/setup.php [QSA,L]
+
+    # 5. Route all dynamic API & media endpoints to PHP front controller
+    RewriteRule ^api(/.*)?$ backend/public/index.php [QSA,L]
+    RewriteRule ^media(/.*)?$ backend/public/index.php [QSA,L]
+
+    # 6. Serve existing static files and directories (_next assets, static pages, index.html)
+    RewriteCond %{REQUEST_FILENAME} -f [OR]
+    RewriteCond %{REQUEST_FILENAME} -d
+    RewriteRule ^ - [L]
+
+    # 7. Dynamic frontend routes served from static Next.js shells without 404 on F5 refresh
+    RewriteRule ^c/[^/]+/?$ c/__slug__/index.html [L]
+    RewriteRule ^admin/products/[^/]+/edit/?$ admin/products/__id__/edit/index.html [L]
+</IfModule>
