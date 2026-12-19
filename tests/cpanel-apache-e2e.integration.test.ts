@@ -94,7 +94,18 @@ describe('cPanel Apache + PHP + MySQL end-to-end deployment parity', () => {
       path.join(DEPLOYMENT_DIR, 'database', 'install.sql'),
       'utf8',
     );
-    execMysqlRoot(dbName, installSql);
+    // Simulate cPanel phpMyAdmin Import with "Enable foreign key checks" checked:
+    // disallow SET FOREIGN_KEY_CHECKS = 0 and execute every SQL statement sequentially
+    // with FOREIGN_KEY_CHECKS = 1 enforced per statement.
+    expect(installSql).not.toMatch(/FOREIGN_KEY_CHECKS\s*=\s*0/i);
+    const statements = installSql
+      .replace(/^\s*--.*$/gm, '')
+      .split(';')
+      .map((stmt) => stmt.trim())
+      .filter((stmt) => stmt.length > 0);
+    for (const stmt of statements) {
+      execMysqlRoot(dbName, `SET FOREIGN_KEY_CHECKS = 1;\n${stmt};`);
+    }
 
     // 2. Stage realistic cPanel public_html layout from deployment/
     fs.mkdirSync(publicHtmlDir, { recursive: true });
@@ -197,6 +208,50 @@ describe('cPanel Apache + PHP + MySQL end-to-end deployment parity', () => {
       // ignore cleanup errors
     }
     fs.rmSync(stageRoot, { recursive: true, force: true });
+  });
+
+  it('creates all 7 tables and 7 foreign keys cleanly on an empty database with FOREIGN_KEY_CHECKS = 1', () => {
+    const tablesRaw = execMysqlRoot(
+      `SELECT TABLE_NAME FROM INFORMATION_SCHEMA.TABLES WHERE TABLE_SCHEMA = '${dbName}' ORDER BY TABLE_NAME;`,
+    );
+    const tables = tablesRaw
+      .trim()
+      .split(/\r?\n/)
+      .slice(1)
+      .map((line) => line.trim());
+    expect(tables).toEqual([
+      'auth_throttles',
+      'business_settings',
+      'businesses',
+      'media',
+      'products',
+      'sessions',
+      'users',
+    ]);
+
+    const fksRaw = execMysqlRoot(
+      `SELECT rc.CONSTRAINT_NAME, rc.TABLE_NAME, kcu.COLUMN_NAME, rc.REFERENCED_TABLE_NAME, kcu.REFERENCED_COLUMN_NAME, rc.DELETE_RULE, rc.UPDATE_RULE
+       FROM INFORMATION_SCHEMA.REFERENTIAL_CONSTRAINTS rc
+       JOIN INFORMATION_SCHEMA.KEY_COLUMN_USAGE kcu
+         ON rc.CONSTRAINT_SCHEMA = kcu.CONSTRAINT_SCHEMA
+        AND rc.CONSTRAINT_NAME = kcu.CONSTRAINT_NAME
+       WHERE rc.CONSTRAINT_SCHEMA = '${dbName}'
+       ORDER BY rc.CONSTRAINT_NAME;`,
+    );
+    const fks = fksRaw
+      .trim()
+      .split(/\r?\n/)
+      .slice(1)
+      .map((line) => line.trim());
+    expect(fks).toEqual([
+      'business_settings_businessId_fkey\tbusiness_settings\tbusinessId\tbusinesses\tid\tCASCADE\tCASCADE',
+      'businesses_logoMediaId_fkey\tbusinesses\tlogoMediaId\tmedia\tid\tRESTRICT\tCASCADE',
+      'media_businessId_fkey\tmedia\tbusinessId\tbusinesses\tid\tCASCADE\tCASCADE',
+      'products_businessId_fkey\tproducts\tbusinessId\tbusinesses\tid\tCASCADE\tCASCADE',
+      'products_imageId_fkey\tproducts\timageId\tmedia\tid\tRESTRICT\tCASCADE',
+      'sessions_userId_fkey\tsessions\tuserId\tusers\tid\tCASCADE\tCASCADE',
+      'users_businessId_fkey\tusers\tbusinessId\tbusinesses\tid\tCASCADE\tCASCADE',
+    ]);
   });
 
   it('verifies .htaccess security rules, static routing on F5 refresh, setup.php guards, full CRUD APIs, QR, cleanup CLI, and logout', async () => {

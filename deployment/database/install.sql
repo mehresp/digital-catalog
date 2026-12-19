@@ -7,6 +7,11 @@
 --   2. Open phpMyAdmin, select the created database from the left sidebar.
 --   3. Open the "Import" tab, choose this file (install.sql), and click "Go".
 --
+-- Table creation order respects all Foreign Key dependencies sequentially
+-- (with FOREIGN_KEY_CHECKS = 1 enabled). The circular reference between
+-- `businesses.logoMediaId` and `media.id` is added via ALTER TABLE after both
+-- tables have been created.
+--
 -- Note: No sample businesses or default admin passwords are inserted here.
 -- After importing, open /setup.php once with your INSTALL_TOKEN to create the
 -- initial business and first administrator account securely.
@@ -14,9 +19,9 @@
 
 SET NAMES utf8mb4;
 SET time_zone = '+00:00';
-SET FOREIGN_KEY_CHECKS = 0;
 
-CREATE TABLE IF NOT EXISTS `businesses` (
+-- 1. Root table: businesses (circular FK to `media` is added after `media` exists)
+CREATE TABLE `businesses` (
     `id` VARCHAR(191) NOT NULL,
     `name` VARCHAR(160) NOT NULL,
     `slug` VARCHAR(100) NOT NULL,
@@ -30,45 +35,11 @@ CREATE TABLE IF NOT EXISTS `businesses` (
 
     UNIQUE INDEX `businesses_slug_key`(`slug`),
     INDEX `businesses_logoMediaId_idx`(`logoMediaId`),
-    PRIMARY KEY (`id`),
-    CONSTRAINT `businesses_logoMediaId_fkey`
-        FOREIGN KEY (`logoMediaId`) REFERENCES `media`(`id`)
-        ON DELETE RESTRICT ON UPDATE CASCADE
+    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `business_settings` (
-    `id` VARCHAR(191) NOT NULL,
-    `businessId` VARCHAR(191) NOT NULL,
-    `themeId` VARCHAR(64) NOT NULL DEFAULT 'corporate',
-    `productLayout` VARCHAR(32) NOT NULL DEFAULT 'grid',
-    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-
-    UNIQUE INDEX `business_settings_businessId_key`(`businessId`),
-    PRIMARY KEY (`id`),
-    CONSTRAINT `business_settings_businessId_fkey`
-        FOREIGN KEY (`businessId`) REFERENCES `businesses`(`id`)
-        ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `users` (
-    `id` VARCHAR(191) NOT NULL,
-    `businessId` VARCHAR(191) NOT NULL,
-    `username` VARCHAR(64) NOT NULL,
-    `passwordHash` VARCHAR(255) NOT NULL,
-    `isActive` BOOLEAN NOT NULL DEFAULT true,
-    `lastLoginAt` DATETIME(3) NULL,
-    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
-
-    UNIQUE INDEX `users_username_key`(`username`),
-    INDEX `users_businessId_idx`(`businessId`),
-    PRIMARY KEY (`id`),
-    CONSTRAINT `users_businessId_fkey`
-        FOREIGN KEY (`businessId`) REFERENCES `businesses`(`id`)
-        ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `media` (
+-- 2. Depends on: businesses
+CREATE TABLE `media` (
     `id` VARCHAR(191) NOT NULL,
     `businessId` VARCHAR(191) NOT NULL,
     `storageKey` VARCHAR(255) NOT NULL,
@@ -87,7 +58,60 @@ CREATE TABLE IF NOT EXISTS `media` (
         ON DELETE CASCADE ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `products` (
+-- 3. Depends on: businesses
+CREATE TABLE `business_settings` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `themeId` VARCHAR(64) NOT NULL DEFAULT 'corporate',
+    `productLayout` VARCHAR(32) NOT NULL DEFAULT 'grid',
+    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+
+    UNIQUE INDEX `business_settings_businessId_key`(`businessId`),
+    PRIMARY KEY (`id`),
+    CONSTRAINT `business_settings_businessId_fkey`
+        FOREIGN KEY (`businessId`) REFERENCES `businesses`(`id`)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- 4. Depends on: businesses
+CREATE TABLE `users` (
+    `id` VARCHAR(191) NOT NULL,
+    `businessId` VARCHAR(191) NOT NULL,
+    `username` VARCHAR(64) NOT NULL,
+    `passwordHash` VARCHAR(255) NOT NULL,
+    `isActive` BOOLEAN NOT NULL DEFAULT true,
+    `lastLoginAt` DATETIME(3) NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `updatedAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3) ON UPDATE CURRENT_TIMESTAMP(3),
+
+    UNIQUE INDEX `users_username_key`(`username`),
+    INDEX `users_businessId_idx`(`businessId`),
+    PRIMARY KEY (`id`),
+    CONSTRAINT `users_businessId_fkey`
+        FOREIGN KEY (`businessId`) REFERENCES `businesses`(`id`)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- 5. Depends on: users
+CREATE TABLE `sessions` (
+    `id` VARCHAR(191) NOT NULL,
+    `userId` VARCHAR(191) NOT NULL,
+    `tokenHash` CHAR(64) NOT NULL,
+    `expiresAt` DATETIME(3) NOT NULL,
+    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
+    `lastSeenAt` DATETIME(3) NULL,
+
+    UNIQUE INDEX `sessions_tokenHash_key`(`tokenHash`),
+    INDEX `sessions_userId_expiresAt_idx`(`userId`, `expiresAt`),
+    INDEX `sessions_expiresAt_idx`(`expiresAt`),
+    PRIMARY KEY (`id`),
+    CONSTRAINT `sessions_userId_fkey`
+        FOREIGN KEY (`userId`) REFERENCES `users`(`id`)
+        ON DELETE CASCADE ON UPDATE CASCADE
+) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+-- 6. Depends on: businesses, media
+CREATE TABLE `products` (
     `id` VARCHAR(191) NOT NULL,
     `businessId` VARCHAR(191) NOT NULL,
     `name` VARCHAR(200) NOT NULL,
@@ -114,24 +138,8 @@ CREATE TABLE IF NOT EXISTS `products` (
         ON DELETE RESTRICT ON UPDATE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS `sessions` (
-    `id` VARCHAR(191) NOT NULL,
-    `userId` VARCHAR(191) NOT NULL,
-    `tokenHash` CHAR(64) NOT NULL,
-    `expiresAt` DATETIME(3) NOT NULL,
-    `createdAt` DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3),
-    `lastSeenAt` DATETIME(3) NULL,
-
-    UNIQUE INDEX `sessions_tokenHash_key`(`tokenHash`),
-    INDEX `sessions_userId_expiresAt_idx`(`userId`, `expiresAt`),
-    INDEX `sessions_expiresAt_idx`(`expiresAt`),
-    PRIMARY KEY (`id`),
-    CONSTRAINT `sessions_userId_fkey`
-        FOREIGN KEY (`userId`) REFERENCES `users`(`id`)
-        ON DELETE CASCADE ON UPDATE CASCADE
-) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-
-CREATE TABLE IF NOT EXISTS `auth_throttles` (
+-- 7. Standalone table: auth_throttles
+CREATE TABLE `auth_throttles` (
     `id` VARCHAR(191) NOT NULL,
     `keyHash` CHAR(64) NOT NULL,
     `attempts` INTEGER NOT NULL DEFAULT 0,
@@ -144,4 +152,8 @@ CREATE TABLE IF NOT EXISTS `auth_throttles` (
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-SET FOREIGN_KEY_CHECKS = 1;
+-- 8. Circular Foreign Key: businesses.logoMediaId -> media.id
+ALTER TABLE `businesses`
+    ADD CONSTRAINT `businesses_logoMediaId_fkey`
+    FOREIGN KEY (`logoMediaId`) REFERENCES `media`(`id`)
+    ON DELETE RESTRICT ON UPDATE CASCADE;
