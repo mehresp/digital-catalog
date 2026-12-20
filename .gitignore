@@ -15,8 +15,9 @@
 # Persistent Local Media & Runtime Data
 /var/
 
-# Deployment runtime secrets & uploaded media (never commit)
+# Deployment runtime secrets, upload archives & uploaded media (never commit)
 deployment/.env
+deployment/*.zip
 deployment/backend/.env
 deployment/backend/storage/.installed.lock
 deployment/backend/storage/media/*.webp

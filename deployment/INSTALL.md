@@ -62,10 +62,10 @@ deployment/
 
 1. داخل پوشه ریشه هاست (`/home/h458160`) یک پوشه به نام **`digital-catalog-backend`** بسازید.
 2. تمام محتویات داخل `deployment/backend/` (شامل `config/`, `src/`, `cli/`, `storage/`, `public/`, `.htaccess`) را در `/home/h458160/digital-catalog-backend/` آپلود کنید.
-3. داخل `/home/h458160/public_html/` (یا ریشه دامنه/ساب‌دامنه موردنظر):
-   - تمام **محتویات داخل `deployment/dist/`** (`index.html`, `404.html`, `_next/`, `admin/`, `c/`, `icons/`) را آپلود کنید (پوشه `dist` را نسازید؛ فایل‌های داخل آن مستقیماً داخل `public_html` باشند).
-   - فایل **`deployment/.htaccess`** را داخل `public_html/.htaccess` آپلود کنید (در File Manager از **Settings -> Show Hidden Files (dotfiles)** مطمئن شوید که فایل `.htaccess` را می‌بینید).
-   - یک پوشه `public_html/backend/public/` بسازید و فایل‌های `deployment/backend/.htaccess` را در `public_html/backend/.htaccess` و دو فایل `index.php` و `setup.php` را در `public_html/backend/public/` قرار دهید.
+3. داخل `/home/h458160/public_html/` (یا ریشه دامنه/ساب‌دامنه موردنظر مثل `/home/h458160/public_html/catalog/`):
+   - تمام **محتویات داخل `deployment/dist/`** (`index.html`, `404.html`, `_next/`, `admin/`, `c/`, `icons/`) را آپلود کنید (پوشه `dist` را نسازید؛ فایل‌های داخل آن مستقیماً داخل ریشه وب دامنه باشند).
+   - فایل **`deployment/.htaccess`** را در ریشه وب دامنه (`.htaccess`) آپلود کنید (در File Manager از **Settings -> Show Hidden Files (dotfiles)** مطمئن شوید که فایل `.htaccess` را می‌بینید).
+   - دو فایل ورودی عمومی `index.php` و `setup.php` (از `deployment/backend/public/`) را داخل `backend/public/` (یا مستقیم داخل `backend/`) در ریشه وب دامنه قرار دهید و فایل `deployment/backend/.htaccess` را در `backend/.htaccess` بگذارید (فایل `.htaccess` هر دو ساختار `backend/public/` و `backend/` را به‌طور خودکار پشتیبانی می‌کند).
 4. فایل `.env` خود را داخل `/home/h458160/digital-catalog-backend/.env` بسازید (توضیح در گام بعد).  
    _(توصیه برای `MEDIA_STORAGE_PATH`: در `.env` مقدار `./storage/media` بگذارید تا در `/home/h458160/digital-catalog-backend/storage/media` و کاملاً خارج از `public_html` ذخیره شود.)_
 
@@ -134,3 +134,16 @@ deployment/
 3. وارد `https://YOUR_DOMAIN/admin/login` شوید و با نام کاربری و گذرواژه مدیر وارد پنل شوید.
 4. یک محصول آزمایشی با تصویر بارگذاری کنید، صفحه محصول را ویرایش و Refresh (F5) کنید، و در بخش تنظیمات قالب (`Corporate` / `Friendly` / `Creative`) و چیدمان (`Grid` / `List`) را تغییر دهید.
 5. لینک کاتالوگ `/c/YOUR_SLUG` را در موبایل و دسکتاپ باز کنید و تصویر محصول و QR Code را چک کنید.
+
+---
+
+## ۹. تغییر نام کاربری یا گذرواژه مدیر هنگام تحویل به کارفرما (بدون Terminal)
+
+1. روی سیستم شخصی خود با PHP یک هش امن استاندارد تولید کنید (حداقل ۱۰ کاراکتر):
+   ```bash
+   php -r 'echo password_hash("NEW_STRONG_PASSWORD", PASSWORD_BCRYPT, ["cost" => 12]) . PHP_EOL;'
+   ```
+2. در **phpMyAdmin** جدول `users` را باز کنید و همان رکورد مدیر فعلی را ویرایش (`Edit`) کنید:
+   - ستون `username` را به نام کاربری جدید کارفرما (حروف انگلیسی، اعداد، `_`، `.` یا `-`؛ ۳ تا ۶۴ کاراکتر) تغییر دهید.
+   - ستون `passwordHash` را با رشته هش تولیدشده (`$2y$12$...`) جایگزین کنید.
+3. در جدول `sessions` تمام ردیف‌های موجود را حذف (`DELETE`) کنید تا تمام نشست‌های قبلی بلافاصله خارج شوند.

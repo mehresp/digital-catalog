@@ -255,9 +255,16 @@ describe('cPanel Apache + PHP + MySQL end-to-end deployment parity', () => {
   });
 
   it('verifies .htaccess security rules, static routing on F5 refresh, setup.php guards, full CRUD APIs, QR, cleanup CLI, and logout', async () => {
-    // 1. Apache .htaccess security protections & headers
+    // 1. Apache .htaccess security protections, cPanel AllowOverride safety (zero Options directives), & headers
+    for (const htaccessRel of ['.htaccess', path.join('backend', '.htaccess')]) {
+      const htaccessText = fs.readFileSync(path.join(DEPLOYMENT_DIR, htaccessRel), 'utf8');
+      expect(htaccessText).not.toMatch(/^\s*Options\b/im);
+    }
+
     for (const blockedPath of [
       '/.secret-test',
+      '/backend',
+      '/backend/',
       '/backend/.env',
       '/backend/config/bootstrap.php',
       '/backend/src/Shared/Config/AppConfig.php',

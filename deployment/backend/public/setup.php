@@ -24,9 +24,11 @@ $resolveBackendRoot = static function (): string {
         return $standardRoot;
     }
 
-    $homeCandidate = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'digital-catalog-backend';
-    if (is_file($homeCandidate . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'bootstrap.php')) {
-        return $homeCandidate;
+    for ($depth = 2; $depth <= 5; $depth++) {
+        $homeCandidate = dirname(__DIR__, $depth) . DIRECTORY_SEPARATOR . 'digital-catalog-backend';
+        if (is_file($homeCandidate . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'bootstrap.php')) {
+            return $homeCandidate;
+        }
     }
 
     throw new RuntimeException('مسیر فایل‌های بک‌اند پیدا نشد.');

@@ -1,6 +1,9 @@
-Options -Indexes -MultiViews
 DirectoryIndex index.html index.php
 ErrorDocument 404 /404.html
+
+<IfModule mod_autoindex.c>
+    IndexIgnore *
+</IfModule>
 
 <IfModule mod_headers.c>
     Header always unset X-Powered-By
@@ -25,16 +28,19 @@ ErrorDocument 404 /404.html
     # 2. Block direct download of SQL scripts, docs, templates, lock files, or logs
     RewriteRule \.(sql|md|example|lock|log|ini|yml|yaml|json\.bak)$ - [F,L]
 
-    # 3. Block direct access to database/ and internal backend/ directories
+    # 3. Block direct access to database/ and internal backend/ paths (except public entry scripts)
     RewriteRule ^database(/.*)?$ - [F,L]
-    RewriteRule ^backend/(?!public/(index|setup)\.php$).* - [F,L]
+    RewriteRule ^backend(?:/(?!(?:public/)?(index|setup)\.php$).*)?$ - [F,L]
 
-    # 4. Secure one-time installer entry point
+    # 4. Secure one-time installer entry point (supports backend/public/setup.php and flat backend/setup.php)
+    RewriteCond %{DOCUMENT_ROOT}/backend/public/setup.php -f
     RewriteRule ^setup\.php$ backend/public/setup.php [QSA,L]
+    RewriteRule ^setup\.php$ backend/setup.php [QSA,L]
 
     # 5. Route all dynamic API & media endpoints to PHP front controller
-    RewriteRule ^api(/.*)?$ backend/public/index.php [QSA,L]
-    RewriteRule ^media(/.*)?$ backend/public/index.php [QSA,L]
+    RewriteCond %{DOCUMENT_ROOT}/backend/public/index.php -f
+    RewriteRule ^(api|media)(/.*)?$ backend/public/index.php [QSA,L]
+    RewriteRule ^(api|media)(/.*)?$ backend/index.php [QSA,L]
 
     # 6. Serve existing static files and directories (_next assets, static pages, index.html)
     RewriteCond %{REQUEST_FILENAME} -f [OR]
@@ -42,6 +48,11 @@ ErrorDocument 404 /404.html
     RewriteRule ^ - [L]
 
     # 7. Dynamic frontend routes served from static Next.js shells without 404 on F5 refresh
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^c/[^/]+/?$ c/__slug__/index.html [L]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
     RewriteRule ^admin/products/[^/]+/edit/?$ admin/products/__id__/edit/index.html [L]
 </IfModule>

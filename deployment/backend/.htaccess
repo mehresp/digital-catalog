@@ -1,8 +1,10 @@
-Options -Indexes
+<IfModule mod_autoindex.c>
+    IndexIgnore *
+</IfModule>
 
 <IfModule mod_rewrite.c>
     RewriteEngine On
-    RewriteRule ^public/(index|setup)\.php$ - [L]
+    RewriteRule ^(?:public/)?(index|setup)\.php$ - [L]
     RewriteRule ^ - [F,L]
 </IfModule>
 

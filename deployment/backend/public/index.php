@@ -29,10 +29,12 @@ $resolveBackendRoot = static function (): string {
         return $standardRoot;
     }
 
-    // Split-path layout: public_html/backend/public/index.php -> /home/<user>/digital-catalog-backend
-    $homeCandidate = dirname(__DIR__, 3) . DIRECTORY_SEPARATOR . 'digital-catalog-backend';
-    if (is_file($homeCandidate . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'bootstrap.php')) {
-        return $homeCandidate;
+    // Split-path layout (supports root or subdomain DocumentRoot, with or without public/ subfolder)
+    for ($depth = 2; $depth <= 5; $depth++) {
+        $homeCandidate = dirname(__DIR__, $depth) . DIRECTORY_SEPARATOR . 'digital-catalog-backend';
+        if (is_file($homeCandidate . DIRECTORY_SEPARATOR . 'config' . DIRECTORY_SEPARATOR . 'bootstrap.php')) {
+            return $homeCandidate;
+        }
     }
 
     throw new RuntimeException('مسیر فایل‌های بک‌اند پیدا نشد.');
