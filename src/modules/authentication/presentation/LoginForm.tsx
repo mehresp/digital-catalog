@@ -45,14 +45,14 @@ export function LoginForm() {
       {errorMessage ? (
         <div
           role="alert"
-          className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-sm text-rose-800"
+          className="rounded-xl border border-rose-500/35 bg-rose-500/12 px-3.5 py-2.5 text-sm text-rose-200"
         >
           {errorMessage}
         </div>
       ) : null}
 
       <div>
-        <label htmlFor="username" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="username" className="block text-sm font-medium text-slate-300">
           نام کاربری
         </label>
         <input
@@ -64,12 +64,12 @@ export function LoginForm() {
           autoComplete="username"
           value={username}
           onChange={(e) => setUsername(e.target.value)}
-          className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-hidden"
+          className="mt-1.5 block w-full rounded-xl border border-slate-700/90 bg-[#060a14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 transition focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-500/25"
         />
       </div>
 
       <div>
-        <label htmlFor="password" className="block text-sm font-medium text-slate-700">
+        <label htmlFor="password" className="block text-sm font-medium text-slate-300">
           گذرواژه
         </label>
         <input
@@ -81,14 +81,14 @@ export function LoginForm() {
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:border-slate-900 focus:outline-hidden"
+          className="mt-1.5 block w-full rounded-xl border border-slate-700/90 bg-[#060a14] px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 transition focus:border-blue-500 focus:outline-hidden focus:ring-2 focus:ring-blue-500/25"
         />
       </div>
 
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-lg bg-slate-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-60"
+        className="mt-2 w-full rounded-xl bg-blue-600 px-4 py-3 text-sm font-bold text-white shadow-[0_0_24px_rgba(37,99,235,0.35)] transition hover:bg-blue-500 disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? 'در حال ورود...' : 'ورود به پنل مدیریت'}
       </button>

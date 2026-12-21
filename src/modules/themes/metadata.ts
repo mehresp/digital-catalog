@@ -7,18 +7,19 @@ export const DEFAULT_THEME_ID: BuiltInCatalogThemeId = 'corporate';
 export const themeMetadataList: readonly CatalogThemeMeta[] = [
   {
     id: 'corporate',
-    name: 'رسمی (Corporate)',
-    description: 'طراحی ساختاریافته، رسمی و دقیق مناسب برندها و شرکت‌های تجاری',
+    name: 'فناوری تیره (Obsidian Tech)',
+    description: 'رابط مدرن و آینده‌نگر با پس‌زمینه مشکی عمیق، خطوط شبکه فنی و هایلایت آبی الکتریک',
   },
   {
     id: 'friendly',
-    name: 'صمیمی (Friendly)',
-    description: 'ظاهری گرم، نرم و خوانا مناسب فروشگاه‌ها، کافه‌ها و کسب‌وکارهای محلی',
+    name: 'فناوری روشن (Arctic Tech)',
+    description: 'طراحی مینیمال، فوق‌شفاف و مدرن با سطوح سفید، کنتراست بالا و جزئیات آبی الکتریک',
   },
   {
     id: 'creative',
-    name: 'خلاقانه (Creative)',
-    description: 'چیدمان مدرن و متمایز با کنتراست بالا مناسب برندهای هنری و خاص',
+    name: 'کنتراست سایبری (Cyber Contrast)',
+    description:
+      'ترکیب هدر مونولیتیک تیره و ویترین روشن با نوار قیمت متمایز برای نمایش شاخص محصولات',
   },
 ];
 

@@ -44,7 +44,7 @@ export default function AdminSettingsPage() {
     return (
       <div
         role="alert"
-        className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+        className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm text-rose-800"
       >
         {errorMessage}
       </div>
@@ -53,7 +53,7 @@ export default function AdminSettingsPage() {
 
   if (!settings) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-8 text-center text-sm text-slate-500 shadow-xs">
         در حال بارگذاری تنظیمات کسب‌وکار...
       </div>
     );
@@ -62,7 +62,9 @@ export default function AdminSettingsPage() {
   return (
     <div className="space-y-5">
       <div>
-        <h1 className="text-xl font-bold text-slate-900">تنظیمات کسب‌وکار و قالب</h1>
+        <h1 className="text-xl font-extrabold text-[#090d16] sm:text-2xl">
+          تنظیمات کسب‌وکار و قالب
+        </h1>
         <p className="mt-1 text-sm text-slate-600">
           اطلاعات تماس، لوگو، قالب نمایش کاتالوگ و دریافت QR Code ثابت
         </p>

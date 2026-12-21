@@ -1,6 +1,9 @@
+import '@fontsource/vazirmatn/300.css';
 import '@fontsource/vazirmatn/400.css';
 import '@fontsource/vazirmatn/500.css';
+import '@fontsource/vazirmatn/600.css';
 import '@fontsource/vazirmatn/700.css';
+import '@fontsource/vazirmatn/800.css';
 import type { Metadata } from 'next';
 import './globals.css';
 
@@ -16,7 +19,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fa" dir="rtl">
-      <body className="min-h-screen bg-slate-50 text-slate-900 antialiased">{children}</body>
+      <body className="min-h-screen bg-[#060913] text-slate-100 antialiased selection:bg-blue-500/30 selection:text-blue-100">
+        {children}
+      </body>
     </html>
   );
 }

@@ -1,192 +1,172 @@
 /* eslint-disable @next/next/no-img-element */
 import type { CatalogThemeProps } from '../../types';
-import { STOCK_STATUS_LABELS, formatPublicPriceText, toTelHref } from '../../shared/format';
+import { CatalogInteractiveShell } from '../../shared/CatalogInteractiveShell';
+import { toTelHref } from '../../shared/format';
 
-const STOCK_BADGE_STYLES = {
-  AVAILABLE: 'border-emerald-200 bg-emerald-50 text-emerald-800',
-  OUT_OF_STOCK: 'border-rose-200 bg-rose-50 text-rose-800',
-  COMING_SOON: 'border-amber-200 bg-amber-50 text-amber-800',
-} as const;
+const NUMBER_FORMATTER = new Intl.NumberFormat('fa-IR');
 
 export function CorporateCatalogView({ catalog }: CatalogThemeProps) {
   const { business, products, productLayout } = catalog;
   const hasContactInfo = Boolean(business.phone || business.address || business.website);
 
   return (
-    <div className="min-h-screen bg-slate-100 text-slate-900">
-      <header className="border-b border-slate-200 bg-slate-900 text-white">
-        <div className="mx-auto flex max-w-6xl flex-col gap-4 px-4 py-6 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-          <div className="flex items-center gap-4">
-            {business.logoUrl ? (
-              <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-slate-700 bg-white p-1.5">
-                <img
-                  src={business.logoUrl}
-                  alt={business.name}
-                  className="h-full w-full object-contain"
-                />
+    <div className="relative min-h-screen overflow-x-clip bg-[#060913] bg-tech-grid-dark text-slate-100">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 h-[440px] bg-[radial-gradient(ellipse_75%_55%_at_50%_-10%,rgba(37,99,235,0.28),rgba(56,189,248,0.08)_45%,transparent_75%)]"
+      />
+
+      <header className="relative border-b border-slate-800/90 bg-[#080d1a]/82 backdrop-blur-xl">
+        <div
+          aria-hidden="true"
+          className="h-[2px] w-full bg-gradient-to-l from-transparent via-blue-500 to-transparent opacity-90"
+        />
+        <div className="mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-4">
+              <div className="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-2xl border border-blue-500/35 bg-gradient-to-b from-white to-slate-100 p-2 shadow-[0_0_28px_-8px_rgba(37,99,235,0.55)] sm:h-18 sm:w-18">
+                {business.logoUrl ? (
+                  <img
+                    src={business.logoUrl}
+                    alt={business.name}
+                    className="h-full w-full object-contain"
+                  />
+                ) : (
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="h-8 w-8 text-blue-600"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 2 3 7v10l9 5 9-5V7l-9-5Z" />
+                    <path d="m3 7 9 5 9-5M12 22V12" />
+                  </svg>
+                )}
+              </div>
+
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/35 bg-blue-500/12 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
+                    <span className="h-1.5 w-1.5 rounded-full bg-sky-400 shadow-[0_0_8px_rgba(56,189,248,0.9)]" />
+                    کاتالوگ دیجیتال محصولات
+                  </span>
+                  {products.length > 0 ? (
+                    <span className="rounded-full border border-slate-700/80 bg-slate-900/80 px-2.5 py-0.5 text-[11px] font-medium text-slate-300">
+                      {NUMBER_FORMATTER.format(products.length)} محصول
+                    </span>
+                  ) : null}
+                </div>
+                <h1 className="mt-2 truncate text-xl font-extrabold tracking-tight text-white sm:text-3xl">
+                  {business.name}
+                </h1>
+              </div>
+            </div>
+
+            {hasContactInfo ? (
+              <div className="flex flex-wrap items-center gap-2.5 text-xs sm:justify-end sm:text-sm">
+                {business.phone ? (
+                  <a
+                    href={toTelHref(business.phone)}
+                    dir="ltr"
+                    className="inline-flex items-center gap-2 rounded-xl border border-slate-700/90 bg-[#0d162a]/90 px-3.5 py-2 font-semibold text-slate-100 transition hover:border-blue-500/60 hover:bg-blue-600/15 hover:text-sky-200"
+                  >
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4 text-sky-400"
+                      aria-hidden="true"
+                    >
+                      <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+                    </svg>
+                    <span>{business.phone}</span>
+                  </a>
+                ) : null}
+                {business.website ? (
+                  <a
+                    href={business.website}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 font-semibold text-white shadow-[0_0_24px_-6px_rgba(37,99,235,0.8)] transition hover:bg-blue-500"
+                  >
+                    <span>وب‌سایت رسمی</span>
+                    <svg
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      strokeWidth="2"
+                      strokeLinecap="round"
+                      strokeLinejoin="round"
+                      className="h-4 w-4"
+                      aria-hidden="true"
+                    >
+                      <path d="M7 17 17 7M7 7h10v10" />
+                    </svg>
+                  </a>
+                ) : null}
               </div>
             ) : null}
-            <div>
-              <p className="text-xs font-medium text-slate-300">کاتالوگ رسمی محصولات</p>
-              <h1 className="mt-1 text-xl font-bold sm:text-2xl">{business.name}</h1>
-            </div>
           </div>
 
-          {hasContactInfo ? (
-            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-200 sm:justify-end">
-              {business.phone ? (
-                <a
-                  href={toTelHref(business.phone)}
-                  dir="ltr"
-                  className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 font-medium transition hover:bg-slate-700"
-                >
-                  {business.phone}
-                </a>
-              ) : null}
-              {business.website ? (
-                <a
-                  href={business.website}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="rounded-md border border-slate-700 bg-slate-800 px-3 py-1.5 font-medium transition hover:bg-slate-700"
-                >
-                  وب‌سایت رسمی
-                </a>
-              ) : null}
+          {business.address ? (
+            <div className="mt-4 flex items-center gap-2 border-t border-slate-800/70 pt-3.5 text-xs text-slate-400 sm:text-sm">
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                className="h-4 w-4 shrink-0 text-sky-400"
+                aria-hidden="true"
+              >
+                <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                <circle cx="12" cy="10" r="3" />
+              </svg>
+              <span>{business.address}</span>
             </div>
           ) : null}
         </div>
       </header>
 
-      <main className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
-        {products.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white p-10 text-center shadow-xs">
-            <p className="text-base font-medium text-slate-700">
-              هنوز محصول فعالی در این کاتالوگ ثبت نشده است.
-            </p>
-          </div>
-        ) : productLayout === 'list' ? (
-          <div className="grid grid-cols-1 gap-3.5 lg:grid-cols-2 lg:gap-4">
-            {products.map((product) => (
-              <article
-                key={product.id}
-                className="flex flex-row overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition hover:border-slate-300"
-              >
-                <div className="h-28 w-28 shrink-0 border-l border-slate-100 bg-white p-2.5 sm:h-32 sm:w-32 sm:p-3">
-                  <img
-                    src={product.image.url}
-                    alt={product.name}
-                    loading="lazy"
-                    className="h-full w-full object-contain"
-                  />
-                </div>
-
-                <div className="flex min-w-0 flex-1 flex-col justify-between gap-2 p-3.5 sm:p-4">
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="truncate text-sm font-bold text-slate-900 sm:text-base">
-                        {product.name}
-                      </h2>
-                      <span
-                        className={`shrink-0 rounded-md border px-2 py-0.5 text-[11px] font-medium sm:text-xs ${STOCK_BADGE_STYLES[product.stockStatus]}`}
-                      >
-                        {STOCK_STATUS_LABELS[product.stockStatus]}
-                      </span>
-                    </div>
-
-                    {product.description ? (
-                      <p className="mt-1 line-clamp-2 whitespace-pre-line text-xs leading-relaxed text-slate-600 sm:text-sm">
-                        {product.description}
-                      </p>
-                    ) : null}
-                  </div>
-
-                  <div className="border-t border-slate-100 pt-2">
-                    <p
-                      className={
-                        product.price.type === 'FIXED'
-                          ? 'text-sm font-bold text-slate-900 sm:text-base'
-                          : 'text-xs font-semibold text-slate-700 sm:text-sm'
-                      }
-                    >
-                      {formatPublicPriceText(product.price)}
-                    </p>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => (
-              <article
-                key={product.id}
-                className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition hover:border-slate-300"
-              >
-                <div className="aspect-square w-full border-b border-slate-100 bg-white p-4">
-                  <img
-                    src={product.image.url}
-                    alt={product.name}
-                    loading="lazy"
-                    className="h-full w-full object-contain"
-                  />
-                </div>
-
-                <div className="flex flex-1 flex-col justify-between gap-4 p-5">
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <h2 className="text-base font-bold text-slate-900">{product.name}</h2>
-                      <span
-                        className={`shrink-0 rounded-md border px-2 py-0.5 text-xs font-medium ${STOCK_BADGE_STYLES[product.stockStatus]}`}
-                      >
-                        {STOCK_STATUS_LABELS[product.stockStatus]}
-                      </span>
-                    </div>
-
-                    {product.description ? (
-                      <p className="mt-2 whitespace-pre-line text-sm leading-relaxed text-slate-600">
-                        {product.description}
-                      </p>
-                    ) : null}
-                  </div>
-
-                  <div className="border-t border-slate-100 pt-3">
-                    <p
-                      className={
-                        product.price.type === 'FIXED'
-                          ? 'text-base font-bold text-slate-900'
-                          : 'text-sm font-semibold text-slate-700'
-                      }
-                    >
-                      {formatPublicPriceText(product.price)}
-                    </p>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        )}
+      <main className="relative mx-auto max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+        <CatalogInteractiveShell
+          business={business}
+          products={products}
+          initialLayout={productLayout}
+          variant="obsidian"
+        />
       </main>
 
-      {hasContactInfo ? (
-        <footer className="mt-10 border-t border-slate-200 bg-white">
-          <div className="mx-auto flex max-w-6xl flex-col gap-2 px-4 py-6 text-sm text-slate-600 sm:flex-row sm:items-center sm:justify-between sm:px-6">
-            <span className="font-semibold text-slate-800">{business.name}</span>
-            <div className="flex flex-wrap items-center gap-4 text-xs sm:text-sm">
-              {business.address ? <span>نشانی: {business.address}</span> : null}
+      <footer className="relative mt-10 border-t border-slate-800/90 bg-[#070b16]/90">
+        <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 py-6 text-xs text-slate-400 sm:flex-row sm:items-center sm:justify-between sm:px-6 sm:text-sm">
+          <div className="flex items-center gap-2.5">
+            <span className="h-2 w-2 rounded-full bg-blue-500 shadow-[0_0_10px_rgba(59,130,246,0.9)]" />
+            <span className="font-bold text-slate-100">{business.name}</span>
+          </div>
+          {hasContactInfo ? (
+            <div className="flex flex-wrap items-center gap-4">
+              {business.address ? <span>{business.address}</span> : null}
               {business.phone ? (
                 <a
                   href={toTelHref(business.phone)}
                   dir="ltr"
-                  className="font-medium text-slate-800 hover:underline"
+                  className="font-semibold text-sky-300 transition hover:text-sky-200 hover:underline"
                 >
                   {business.phone}
                 </a>
               ) : null}
             </div>
-          </div>
-        </footer>
-      ) : null}
+          ) : null}
+        </div>
+      </footer>
     </div>
   );
 }

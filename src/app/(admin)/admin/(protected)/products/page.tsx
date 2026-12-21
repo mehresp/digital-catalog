@@ -62,7 +62,7 @@ function AdminProductsContent() {
     return (
       <div
         role="alert"
-        className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-800"
+        className="rounded-2xl border border-rose-200 bg-rose-50 px-4 py-3.5 text-sm text-rose-800"
       >
         {errorMessage}
       </div>
@@ -71,7 +71,7 @@ function AdminProductsContent() {
 
   if (!data) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+      <div className="rounded-2xl border border-slate-200/90 bg-white p-8 text-center text-sm text-slate-500 shadow-xs">
         در حال بارگذاری محصولات...
       </div>
     );
@@ -84,14 +84,14 @@ function AdminProductsContent() {
     <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold text-slate-900">مدیریت محصولات</h1>
+          <h1 className="text-xl font-extrabold text-[#090d16] sm:text-2xl">مدیریت محصولات</h1>
           <p className="mt-1 text-sm text-slate-600">
             افزودن، ویرایش، تغییر وضعیت موجودی، فعال‌سازی و مرتب‌سازی محصولات کاتالوگ
           </p>
         </div>
         <Link
           href="/admin/products/new"
-          className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-medium text-white transition hover:bg-slate-800"
+          className="rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-[0_8px_22px_-8px_rgba(37,99,235,0.75)] transition hover:bg-blue-500"
         >
           + محصول جدید
         </Link>
@@ -102,7 +102,7 @@ function AdminProductsContent() {
       {totalPages > 1 ? (
         <nav
           aria-label="صفحه‌بندی محصولات"
-          className="flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm"
+          className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-200/90 bg-white px-4 py-3 text-sm shadow-xs"
         >
           <span className="text-slate-600">
             صفحه {currentPage} از {totalPages} (مجموع {data.total} محصول)
@@ -111,7 +111,7 @@ function AdminProductsContent() {
             {currentPage > 1 ? (
               <Link
                 href={`/admin/products?page=${currentPage - 1}`}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 transition hover:border-blue-400 hover:text-blue-700"
               >
                 صفحه قبل
               </Link>
@@ -119,7 +119,7 @@ function AdminProductsContent() {
             {currentPage < totalPages ? (
               <Link
                 href={`/admin/products?page=${currentPage + 1}`}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-medium text-slate-700 hover:bg-slate-50"
+                className="rounded-xl border border-slate-300 bg-white px-3 py-1.5 font-semibold text-slate-700 transition hover:border-blue-400 hover:text-blue-700"
               >
                 صفحه بعد
               </Link>
@@ -135,7 +135,7 @@ export default function AdminProductsPage() {
   return (
     <Suspense
       fallback={
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-8 text-center text-sm text-slate-500 shadow-xs">
           در حال بارگذاری محصولات...
         </div>
       }

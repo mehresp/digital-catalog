@@ -114,7 +114,7 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
       {feedback ? (
         <div
           role={feedback.type === 'error' ? 'alert' : 'status'}
-          className={`rounded-lg border px-4 py-3 text-sm ${
+          className={`rounded-xl border px-4 py-3 text-sm font-medium ${
             feedback.type === 'error'
               ? 'border-rose-200 bg-rose-50 text-rose-800'
               : 'border-emerald-200 bg-emerald-50 text-emerald-800'
@@ -126,12 +126,12 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
 
       <form
         onSubmit={handleSubmit}
-        className="space-y-6 rounded-xl border border-slate-200 bg-white p-6"
+        className="space-y-6 rounded-2xl border border-slate-200/90 bg-white p-6 shadow-xs sm:p-7"
       >
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           <div className="space-y-3">
-            <label className="block text-sm font-medium text-slate-700">لوگوی کسب‌وکار</label>
-            <div className="flex aspect-square w-44 items-center justify-center overflow-hidden rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3">
+            <label className="block text-sm font-semibold text-slate-800">لوگوی کسب‌وکار</label>
+            <div className="flex aspect-square w-44 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-slate-300 bg-gradient-to-b from-white to-slate-50 p-3">
               {logoUrl ? (
                 <img src={logoUrl} alt={name} className="h-full w-full object-contain" />
               ) : (
@@ -139,7 +139,7 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
               )}
             </div>
             <div className="flex flex-wrap gap-2">
-              <label className="cursor-pointer rounded-lg bg-slate-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-slate-800">
+              <label className="cursor-pointer rounded-xl bg-blue-600 px-3.5 py-2 text-xs font-semibold text-white shadow-[0_6px_18px_-8px_rgba(37,99,235,0.75)] transition hover:bg-blue-500">
                 <span>{uploadingLogo ? 'در حال آپلود...' : 'بارگذاری لوگو'}</span>
                 <input
                   type="file"
@@ -156,7 +156,7 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
                     setLogoMediaId(null);
                     setLogoUrl(null);
                   }}
-                  className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 hover:bg-rose-100"
+                  className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2 text-xs font-semibold text-rose-700 transition hover:bg-rose-600 hover:text-white"
                 >
                   حذف لوگو
                 </button>
@@ -166,7 +166,7 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
 
           <div className="space-y-4 md:col-span-2">
             <div>
-              <label htmlFor="biz-name" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="biz-name" className="block text-sm font-semibold text-slate-800">
                 نام کسب‌وکار *
               </label>
               <input
@@ -176,12 +176,12 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
                 maxLength={160}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="mt-1.5 block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-slate-900 focus:outline-hidden"
+                className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition focus:border-blue-600 focus:outline-hidden focus:ring-2 focus:ring-blue-600/15"
               />
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700">
+              <label className="block text-sm font-semibold text-slate-800">
                 شناسه آدرس ثابت (Slug — فقط‌خواندنی)
               </label>
               <div className="mt-1.5 flex items-center gap-2">
@@ -190,12 +190,12 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
                   readOnly
                   dir="ltr"
                   value={initialSettings.business.slug}
-                  className="block w-full rounded-lg border border-slate-200 bg-slate-100 px-3.5 py-2 font-mono text-sm text-slate-600"
+                  className="block w-full rounded-xl border border-slate-200 bg-slate-100 px-3.5 py-2.5 font-mono text-sm text-slate-600"
                 />
                 <button
                   type="button"
                   onClick={handleCopyUrl}
-                  className="shrink-0 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                  className="shrink-0 rounded-xl border border-blue-200 bg-blue-50 px-3.5 py-2.5 text-xs font-semibold text-blue-700 transition hover:bg-blue-600 hover:text-white"
                 >
                   {copied ? 'کپی شد' : 'کپی لینک کاتالوگ'}
                 </button>
@@ -204,7 +204,7 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
 
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div>
-                <label htmlFor="biz-phone" className="block text-sm font-medium text-slate-700">
+                <label htmlFor="biz-phone" className="block text-sm font-semibold text-slate-800">
                   شماره تماس
                 </label>
                 <input
@@ -214,12 +214,12 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
                   maxLength={40}
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="mt-1.5 block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-slate-900 focus:outline-hidden"
+                  className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition focus:border-blue-600 focus:outline-hidden focus:ring-2 focus:ring-blue-600/15"
                 />
               </div>
 
               <div>
-                <label htmlFor="biz-website" className="block text-sm font-medium text-slate-700">
+                <label htmlFor="biz-website" className="block text-sm font-semibold text-slate-800">
                   وب‌سایت
                 </label>
                 <input
@@ -230,13 +230,13 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
                   maxLength={500}
                   value={website}
                   onChange={(e) => setWebsite(e.target.value)}
-                  className="mt-1.5 block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-slate-900 focus:outline-hidden"
+                  className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition focus:border-blue-600 focus:outline-hidden focus:ring-2 focus:ring-blue-600/15"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="biz-address" className="block text-sm font-medium text-slate-700">
+              <label htmlFor="biz-address" className="block text-sm font-semibold text-slate-800">
                 نشانی
               </label>
               <textarea
@@ -245,43 +245,45 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
                 maxLength={1000}
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
-                className="mt-1.5 block w-full rounded-lg border border-slate-300 px-3.5 py-2 text-sm focus:border-slate-900 focus:outline-hidden"
+                className="mt-1.5 block w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 transition focus:border-blue-600 focus:outline-hidden focus:ring-2 focus:ring-blue-600/15"
               />
             </div>
           </div>
         </div>
 
-        <div className="space-y-3 border-t border-slate-200 pt-5">
-          <h2 className="text-base font-bold text-slate-900">انتخاب قالب کاتالوگ (Theme)</h2>
+        <div className="space-y-3 border-t border-slate-200 pt-6">
+          <h2 className="text-base font-extrabold text-[#090d16]">انتخاب قالب کاتالوگ (Theme)</h2>
           <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
             {initialSettings.availableThemes.map((themeMeta) => {
               const registered = themeRegistry.find((t) => t.id === themeMeta.id);
               const PreviewComponent = registered?.Preview;
               const selected = themeId === themeMeta.id;
+              const displayName = registered?.name ?? themeMeta.name;
+              const displayDescription = registered?.description ?? themeMeta.description;
 
               return (
                 <button
                   key={themeMeta.id}
                   type="button"
                   onClick={() => setThemeId(themeMeta.id)}
-                  className={`flex flex-col gap-3 rounded-xl border p-3.5 text-right transition ${
+                  className={`flex flex-col gap-3 rounded-2xl border p-3.5 text-right transition ${
                     selected
-                      ? 'border-slate-900 bg-slate-50 ring-2 ring-slate-900/15'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
+                      ? 'border-blue-600 bg-blue-50/40 ring-2 ring-blue-600/20'
+                      : 'border-slate-200 bg-white hover:border-blue-300'
                   }`}
                 >
                   {PreviewComponent ? <PreviewComponent /> : null}
                   <div>
-                    <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold text-slate-900">{themeMeta.name}</span>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="text-sm font-bold text-[#090d16]">{displayName}</span>
                       {selected ? (
-                        <span className="rounded bg-slate-900 px-2 py-0.5 text-[11px] font-medium text-white">
+                        <span className="shrink-0 rounded-md bg-blue-600 px-2 py-0.5 text-[11px] font-semibold text-white">
                           انتخاب‌شده
                         </span>
                       ) : null}
                     </div>
                     <p className="mt-1 text-xs leading-relaxed text-slate-600">
-                      {themeMeta.description}
+                      {displayDescription}
                     </p>
                   </div>
                 </button>
@@ -290,8 +292,8 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
           </div>
         </div>
 
-        <div className="space-y-3 border-t border-slate-200 pt-5">
-          <h2 className="text-base font-bold text-slate-900">
+        <div className="space-y-3 border-t border-slate-200 pt-6">
+          <h2 className="text-base font-extrabold text-[#090d16]">
             چیدمان کارت محصولات (Product Display Layout)
           </h2>
           <p className="text-xs text-slate-600">
@@ -305,41 +307,41 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
                   key={layoutMeta.id}
                   type="button"
                   onClick={() => setProductLayout(layoutMeta.id)}
-                  className={`flex flex-col gap-3 rounded-xl border p-4 text-right transition ${
+                  className={`flex flex-col gap-3 rounded-2xl border p-4 text-right transition ${
                     selected
-                      ? 'border-slate-900 bg-slate-50 ring-2 ring-slate-900/15'
-                      : 'border-slate-200 bg-white hover:border-slate-300'
+                      ? 'border-blue-600 bg-blue-50/40 ring-2 ring-blue-600/20'
+                      : 'border-slate-200 bg-white hover:border-blue-300'
                   }`}
                 >
                   {layoutMeta.id === 'grid' ? (
-                    <div className="grid grid-cols-2 gap-2 rounded-lg border border-slate-200 bg-slate-100 p-2.5">
-                      <div className="rounded border border-slate-200 bg-white p-2">
-                        <div className="mb-1.5 h-8 rounded bg-slate-200" />
-                        <div className="h-2 w-3/4 rounded bg-slate-700" />
-                        <div className="mt-1 h-2 w-1/2 rounded bg-slate-400" />
+                    <div className="grid grid-cols-2 gap-2 rounded-xl border border-slate-200 bg-slate-100/80 p-2.5">
+                      <div className="rounded-lg border border-slate-200 bg-white p-2">
+                        <div className="mb-1.5 h-8 rounded bg-slate-200/80" />
+                        <div className="h-2 w-3/4 rounded bg-slate-800" />
+                        <div className="mt-1.5 h-2 w-1/2 rounded bg-blue-600" />
                       </div>
-                      <div className="rounded border border-slate-200 bg-white p-2">
-                        <div className="mb-1.5 h-8 rounded bg-slate-200" />
-                        <div className="h-2 w-3/4 rounded bg-slate-700" />
-                        <div className="mt-1 h-2 w-1/2 rounded bg-slate-400" />
+                      <div className="rounded-lg border border-slate-200 bg-white p-2">
+                        <div className="mb-1.5 h-8 rounded bg-slate-200/80" />
+                        <div className="h-2 w-3/4 rounded bg-slate-800" />
+                        <div className="mt-1.5 h-2 w-1/2 rounded bg-blue-600" />
                       </div>
                     </div>
                   ) : (
-                    <div className="space-y-2 rounded-lg border border-slate-200 bg-slate-100 p-2.5">
-                      <div className="flex items-center gap-2.5 rounded border border-slate-200 bg-white p-2">
-                        <div className="h-10 w-10 shrink-0 rounded bg-slate-200" />
+                    <div className="space-y-2 rounded-xl border border-slate-200 bg-slate-100/80 p-2.5">
+                      <div className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-white p-2">
+                        <div className="h-10 w-10 shrink-0 rounded bg-slate-200/80" />
                         <div className="flex-1 space-y-1.5">
-                          <div className="h-2 w-2/3 rounded bg-slate-700" />
+                          <div className="h-2 w-2/3 rounded bg-slate-800" />
                           <div className="h-1.5 w-full rounded bg-slate-300" />
-                          <div className="h-2 w-1/3 rounded bg-slate-500" />
+                          <div className="h-2 w-1/3 rounded bg-blue-600" />
                         </div>
                       </div>
-                      <div className="flex items-center gap-2.5 rounded border border-slate-200 bg-white p-2">
-                        <div className="h-10 w-10 shrink-0 rounded bg-slate-200" />
+                      <div className="flex items-center gap-2.5 rounded-lg border border-slate-200 bg-white p-2">
+                        <div className="h-10 w-10 shrink-0 rounded bg-slate-200/80" />
                         <div className="flex-1 space-y-1.5">
-                          <div className="h-2 w-2/3 rounded bg-slate-700" />
+                          <div className="h-2 w-2/3 rounded bg-slate-800" />
                           <div className="h-1.5 w-full rounded bg-slate-300" />
-                          <div className="h-2 w-1/3 rounded bg-slate-500" />
+                          <div className="h-2 w-1/3 rounded bg-blue-600" />
                         </div>
                       </div>
                     </div>
@@ -347,9 +349,9 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
 
                   <div>
                     <div className="flex items-center justify-between gap-2">
-                      <span className="text-sm font-bold text-slate-900">{layoutMeta.name}</span>
+                      <span className="text-sm font-bold text-[#090d16]">{layoutMeta.name}</span>
                       {selected ? (
-                        <span className="shrink-0 rounded bg-slate-900 px-2 py-0.5 text-[11px] font-medium text-white">
+                        <span className="shrink-0 rounded-md bg-blue-600 px-2 py-0.5 text-[11px] font-semibold text-white">
                           انتخاب‌شده
                         </span>
                       ) : null}
@@ -367,36 +369,43 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
           </div>
         </div>
 
-        <div className="flex justify-end border-t border-slate-200 pt-4">
+        <div className="flex justify-end border-t border-slate-200 pt-5">
           <button
             type="submit"
             disabled={saving || uploadingLogo}
-            className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-60"
+            className="rounded-xl bg-blue-600 px-6 py-2.5 text-sm font-bold text-white shadow-[0_8px_22px_-8px_rgba(37,99,235,0.75)] transition hover:bg-blue-500 disabled:opacity-60"
           >
             {saving ? 'در حال ذخیره...' : 'ذخیره تنظیمات'}
           </button>
         </div>
       </form>
 
-      <section className="flex flex-col items-start justify-between gap-6 rounded-xl border border-slate-200 bg-white p-6 sm:flex-row sm:items-center">
-        <div className="space-y-2">
-          <h2 className="text-base font-bold text-slate-900">QR Code اختصاصی کاتالوگ</h2>
-          <p className="text-sm text-slate-600">
+      <section className="relative flex flex-col items-start justify-between gap-6 overflow-hidden rounded-2xl border border-slate-800 bg-[#0a1020] bg-tech-grid-dark p-6 text-white shadow-[0_18px_48px_-24px_rgba(10,16,32,0.85)] sm:flex-row sm:items-center sm:p-7">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-x-0 top-0 h-[2px] bg-gradient-to-l from-transparent via-sky-400 to-transparent"
+        />
+        <div className="space-y-2.5">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-blue-500/35 bg-blue-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-sky-300">
+            QR Code اختصاصی
+          </span>
+          <h2 className="text-lg font-extrabold text-white">QR Code اختصاصی کاتالوگ</h2>
+          <p className="text-sm text-slate-300">
             نشانی مقصد:{' '}
-            <span dir="ltr" className="font-mono text-xs text-slate-800">
+            <span dir="ltr" className="font-mono text-xs text-sky-300">
               {catalogUrl}
             </span>
           </p>
           <div className="flex flex-wrap gap-2.5 pt-2">
             <a
               href="/api/admin/qr-code?format=svg&download=1"
-              className="rounded-lg bg-slate-900 px-4 py-2 text-xs font-medium text-white hover:bg-slate-800 sm:text-sm"
+              className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white shadow-[0_0_20px_-6px_rgba(37,99,235,0.8)] transition hover:bg-blue-500 sm:text-sm"
             >
               دریافت SVG
             </a>
             <a
               href="/api/admin/qr-code?format=png&size=1024&download=1"
-              className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 sm:text-sm"
+              className="rounded-xl border border-slate-600 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-100 transition hover:border-sky-400/60 hover:bg-white/10 sm:text-sm"
             >
               دریافت PNG چاپ (1024px)
             </a>
@@ -406,7 +415,7 @@ export function SettingsFormClient({ initialSettings }: { initialSettings: Busin
         <img
           src="/api/admin/qr-code?format=svg"
           alt="QR Code کاتالوگ"
-          className="h-36 w-36 rounded-lg border border-slate-200 bg-white p-2"
+          className="h-36 w-36 rounded-2xl border border-blue-500/30 bg-white p-2 shadow-[0_0_28px_-10px_rgba(56,189,248,0.45)]"
         />
       </section>
     </div>
