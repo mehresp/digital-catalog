@@ -1,13 +1,17 @@
 /* eslint-disable @next/next/no-img-element */
 import type { CatalogThemeProps } from '../../types';
 import { CatalogInteractiveShell } from '../../shared/CatalogInteractiveShell';
+import { InstagramProfileAction } from '../../shared/InstagramProfileAction';
 import { toTelHref } from '../../shared/format';
+import { getActiveInstagramConfig } from '../../shared/instagram-config';
 
 const NUMBER_FORMATTER = new Intl.NumberFormat('fa-IR');
 
 export function CorporateCatalogView({ catalog }: CatalogThemeProps) {
   const { business, products, productLayout } = catalog;
   const hasContactInfo = Boolean(business.phone || business.address || business.website);
+  const instagram = getActiveInstagramConfig();
+  const hasHeaderActions = Boolean(business.phone || business.website || instagram);
 
   return (
     <div className="relative min-h-screen overflow-x-clip bg-[#060913] bg-tech-grid-dark text-slate-100">
@@ -66,7 +70,7 @@ export function CorporateCatalogView({ catalog }: CatalogThemeProps) {
               </div>
             </div>
 
-            {hasContactInfo ? (
+            {hasHeaderActions ? (
               <div className="flex flex-wrap items-center gap-2.5 text-xs sm:justify-end sm:text-sm">
                 {business.phone ? (
                   <a
@@ -89,6 +93,7 @@ export function CorporateCatalogView({ catalog }: CatalogThemeProps) {
                     <span>{business.phone}</span>
                   </a>
                 ) : null}
+                <InstagramProfileAction businessName={business.name} variant="obsidian" />
                 {business.website ? (
                   <a
                     href={business.website}

@@ -9,6 +9,11 @@ import {
   type PublicCatalogViewModel,
 } from '@/modules/catalog';
 import { DEFAULT_THEME_ID, getTheme, isValidThemeId, themeRegistry } from './index';
+import {
+  CATALOG_INSTAGRAM_CONFIG,
+  getActiveInstagramConfig,
+  isValidInstagramUrl,
+} from './shared/instagram-config';
 
 function collectTsFiles(dir: string): string[] {
   const results: string[] = [];
@@ -85,6 +90,10 @@ describe('Theme Registry and architectural boundaries', () => {
       );
       expect(gridHtml).toContain('محصول نمونه');
       expect(gridHtml).toContain('تماس بگیرید');
+      expect(gridHtml).toContain('aria-haspopup="dialog"');
+      expect(gridHtml).toContain('اینستاگرام');
+      expect(gridHtml).toContain('02100000000');
+      expect(gridHtml).toContain('https://example.com');
 
       const listHtml = renderToStaticMarkup(
         React.createElement(theme.Component, {
@@ -116,6 +125,28 @@ describe('Theme Registry and architectural boundaries', () => {
         expect(content, `${file} must not import ${forbidden}`).not.toContain(forbidden);
       }
     }
+  });
+
+  it('validates frontend-only Instagram configuration and static avatar asset', () => {
+    expect(isValidInstagramUrl('https://www.instagram.com/asemandsl/')).toBe(true);
+    expect(isValidInstagramUrl('https://instagram.com/asemandsl')).toBe(true);
+    expect(isValidInstagramUrl('')).toBe(false);
+    expect(isValidInstagramUrl('javascript:alert(1)')).toBe(false);
+    expect(isValidInstagramUrl('https://example.com/asemandsl')).toBe(false);
+    expect(isValidInstagramUrl('https://www.instagram.com/')).toBe(false);
+
+    expect(CATALOG_INSTAGRAM_CONFIG.displayHandle).toBe('@asemandsl');
+    expect(CATALOG_INSTAGRAM_CONFIG.url).toBe('https://www.instagram.com/asemandsl/');
+    expect(CATALOG_INSTAGRAM_CONFIG.ctaLabel).toBe('مشاهده صفحه در اینستاگرام');
+    expect(getActiveInstagramConfig()).toEqual(CATALOG_INSTAGRAM_CONFIG);
+    expect(getActiveInstagramConfig({ ...CATALOG_INSTAGRAM_CONFIG, enabled: false })).toBeNull();
+    expect(
+      getActiveInstagramConfig({ ...CATALOG_INSTAGRAM_CONFIG, url: 'https://example.com/fake' }),
+    ).toBeNull();
+
+    const avatarPath = path.resolve(__dirname, '../../../public/images/instagram-asemandsl.webp');
+    expect(fs.existsSync(avatarPath)).toBe(true);
+    expect(fs.statSync(avatarPath).size).toBeGreaterThan(0);
   });
 
   it('ensures products module never imports themes or qr-code modules', () => {
