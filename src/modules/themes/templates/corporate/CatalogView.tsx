@@ -99,7 +99,7 @@ export function CorporateCatalogView({ catalog }: CatalogThemeProps) {
                     href={business.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-2 font-semibold text-white shadow-[0_0_24px_-6px_rgba(37,99,235,0.8)] transition hover:bg-blue-500"
+                    className="inline-flex items-center gap-2 rounded-xl border border-blue-500/50 bg-blue-600 px-4 py-2 font-semibold text-white shadow-[0_0_24px_-6px_rgba(37,99,235,0.8)] transition hover:bg-blue-500"
                   >
                     <span>وب‌سایت رسمی</span>
                     <svg

@@ -95,7 +95,7 @@ export function FriendlyCatalogView({ catalog }: CatalogThemeProps) {
                   href={business.website}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 rounded-full bg-blue-600 px-4 py-2 font-semibold text-white shadow-[0_8px_22px_-8px_rgba(37,99,235,0.7)] transition hover:bg-blue-700"
+                  className="inline-flex items-center gap-2 rounded-full border border-blue-600 bg-blue-600 px-4 py-2 font-semibold text-white shadow-[0_8px_22px_-8px_rgba(37,99,235,0.7)] transition hover:bg-blue-700"
                 >
                   <span>مشاهده وب‌سایت</span>
                   <svg

@@ -2,6 +2,7 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import type {
   ProductDisplayLayout,
   PublicBusinessViewModel,
@@ -233,9 +234,9 @@ function ProductQuickViewModal({
     };
   }, [onClose]);
 
-  return (
+  const modalMarkup = (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-[#03060f]/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
+      className="fixed inset-0 z-[100] flex items-end justify-center bg-[#03060f]/75 p-0 backdrop-blur-sm sm:items-center sm:p-4"
       role="dialog"
       aria-modal="true"
       aria-labelledby="quick-view-product-title"
@@ -416,6 +417,8 @@ function ProductQuickViewModal({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalMarkup, document.body) : null;
 }
 
 export function CatalogInteractiveShell({
